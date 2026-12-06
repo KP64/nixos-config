@@ -139,14 +139,6 @@ in
 
       programs = {
         bat.enable = true;
-        bottom.enable = true;
-        btop = {
-          enable = true;
-          settings = {
-            vim_keys = true;
-            update_ms = 1000;
-          };
-        };
         cava.enable = host.isDesktop;
         fastfetch.enable = true;
         less.enable = true;
