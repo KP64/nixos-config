@@ -285,6 +285,7 @@ toplevel@{ inputs, lib, ... }:
                     "<all_urls>"
                     "https://userstyles.org/*"
                   ];
+                  # TODO: Add config when https://github.com/nix-community/home-manager/issues/8094 is closed.
                   "sponsorBlocker@ajay.app".permissions = [
                     "storage"
                     "scripting"
