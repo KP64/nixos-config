@@ -11,7 +11,6 @@
 
           plugins = with pkgs.nushellPlugins; [
             formats
-            gstat
             query
           ];
 
