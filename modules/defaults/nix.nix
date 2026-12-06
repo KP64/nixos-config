@@ -90,7 +90,6 @@ in
             nix.assumeXdg = nixosConfig != null && commonSettings.use-xdg-base-directories;
 
             programs = {
-              nix-index.enable = true;
               nix-index-database.comma.enable = true;
               direnv = {
                 enable = true;

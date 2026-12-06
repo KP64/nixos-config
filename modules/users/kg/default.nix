@@ -141,8 +141,6 @@ in
         bat.enable = true;
         cava.enable = host.isDesktop;
         fastfetch.enable = true;
-        less.enable = true;
-        pay-respects.enable = true;
         ripgrep.enable = true;
         skim.enable = true;
       };
