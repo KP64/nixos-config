@@ -1,19 +1,34 @@
 {
   # NOTE: Settings are taken from https://wiki.nixos.org/wiki/Plymouth
   den.default.nixos =
-    { host, lib, ... }:
+    {
+      host,
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     lib.optionalAttrs host.isDesktop {
+
+      fonts.packages = lib.optional (
+        with config.services; bootvine.enable && kmscon.enable
+      ) pkgs.nerd-fonts.jetbrains-mono;
+
+      services = {
+        bootvine.enable = true;
+
+        # NOTE: Changing the palette here affects bootvine too
+        kmscon = {
+          enable = true;
+          useXkbConfig = true;
+          config = {
+            hwaccel = true;
+            libseat = true;
+            font-name = "JetBrainsMono Nerd Font Mono";
+          };
+        };
+      };
       boot = {
-        plymouth.enable = true;
-
-        # Enable "Silent boot"
-        consoleLogLevel = 3;
-        kernelParams = [
-          "quiet"
-          "rd.udev.log_level=3"
-          "rd.systemd.show_status=auto"
-        ];
-
         # Hide the OS choice for bootloaders.
         # It's still possible to open the bootloader list by pressing any key
         # It will just not appear on screen unless a key is pressed
