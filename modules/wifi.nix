@@ -1,38 +1,64 @@
 { self, ... }: {
-  # TODO: Disable compatibility mode in router for full WPA3 functionality
-  #        -> Remove or Replace repeater
+  # TODO: Use nixpkgs module when https://github.com/NixOS/nixpkgs/pull/571920 is merged
   den.aspects.wifi.nixos =
-    { config, lib, ... }:
-    let
-      secretName = "HOME_WIFI_PASSWORD";
-      envFile = "wireless.env";
-    in
+    {
+      host,
+      config,
+      lib,
+      ...
+    }:
     {
       sops = {
         secrets.wifi-password = {
           sopsFile = "${self}/secrets/home-wifi.yaml";
           key = "password";
-          restartUnits = [ config.systemd.services.wpa_supplicant.name ];
         };
-        templates.${envFile} = {
-          owner = config.users.users.wpa_supplicant.name;
-          content = ''
-            ${secretName}=${config.sops.placeholder.wifi-password}
-          '';
-        };
-      };
-
-      # TODO: Change from wpa_supplicant to iwd when https://github.com/NixOS/nixpkgs/pull/571920 is merged
-      networking.wireless = {
-        enable = true;
-        secretsFile = config.sops.templates.${envFile}.path;
-        networks =
+        templates =
           let
             network = "FRITZ!Box 4630 QX";
+
+            iwdSSIDFilename =
+              ssid:
+              let
+                chars = lib.stringToCharacters ssid;
+                isUnencoded = lib.all (c: builtins.match "[A-Za-z0-9 _-]" c != null) chars;
+              in
+              if isUnencoded then
+                ssid
+              else
+                "=${
+                  lib.concatMapStrings (
+                    c:
+                    c
+                    |> lib.strings.charToInt
+                    |> lib.toHexString
+                    |> lib.toLower
+                  ) chars
+                }";
           in
-          lib.genAttrs [ network "${network}-5GHz" ] (_: {
-            pskRaw = "ext:${secretName}";
+          lib.genAttrs [ network "${network}-5GHz" ] (ssid: {
+            path = "/var/lib/iwd/${iwdSSIDFilename ssid}.psk";
+            content = ''
+              [Security]
+              Passphrase=${config.sops.placeholder.wifi-password}
+
+              [Settings]
+              AutoConnect=true
+              ${lib.optionalString (!host.isServer) "AlwaysRandomizeAddress=true"}
+            '';
           });
+      };
+
+      networking.wireless.iwd = {
+        enable = true;
+        settings = {
+          # Let systemd-networkd handle this.
+          Network.EnableIPv6 = false;
+          General = {
+            ManagementFrameProtection = 2;
+            AddressRandomization = "network";
+          };
+        };
       };
     };
 }
