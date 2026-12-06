@@ -108,10 +108,6 @@ toplevel@{ inputs, ... }:
           };
           shellcheck.enable = true;
 
-          # [T] TOML
-          taplo.enable = true;
-          toml-sort.enable = true;
-
           # 🪐 Lua
           stylua = {
             enable = true;
