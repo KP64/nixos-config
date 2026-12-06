@@ -19,7 +19,11 @@
       programs.anki = {
         enable = true;
         style = "anki";
-        theme = "dark";
+        theme = "followSystem";
+        uiScale = 1.0;
+        reduceMotion = false;
+        minimalistMode = false;
+
         profiles.${config.home.username} = {
           default = true;
           sync =
