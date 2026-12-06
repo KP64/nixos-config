@@ -2,9 +2,17 @@
   lib,
   buildGoModule,
   fetchFromGitHub,
+  stdenv,
   esbuild,
-  templ,
 }:
+let
+  oldPkgs = import (fetchFromGitHub {
+    owner = "NixOS";
+    repo = "nixpkgs";
+    rev = "41fb3c039ca4d3f199cbdff538f6a4ac9cf847d9";
+    hash = "sha256-DK0Le1mMRBYewzouz/AIqJe7F6rS9R/DHIf3t54LgRE=";
+  }) { inherit (stdenv.hostPlatform) system; };
+in
 buildGoModule (finalAttrs: {
   pname = "dumb";
   version = "unstable-2026-10-22";
@@ -47,7 +55,7 @@ buildGoModule (finalAttrs: {
 
   nativeBuildInputs = [
     esbuild
-    templ
+    oldPkgs.templ
   ];
 
   preBuild = ''
