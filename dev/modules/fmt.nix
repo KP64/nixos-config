@@ -138,7 +138,10 @@ toplevel@{ inputs, ... }:
                   "HAE" # LTT Channel ID
                   "ND" # navidrome.env sops content
                 ];
-                files.extend-exclude = facterFiles;
+                files.extend-exclude = facterFiles ++ [
+                  ".attr*"
+                  "env-vars"
+                ];
               }
             );
           };
