@@ -22,8 +22,6 @@ toplevel@{ den, inputs, ... }:
           trustCaches = false;
         };
 
-      users.kg = { };
-
       isServer = true;
 
       usbguardCfg = [

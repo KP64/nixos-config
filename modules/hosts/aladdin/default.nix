@@ -1,8 +1,6 @@
 { den, ... }: {
   den = {
     hosts.aladdin = {
-      users.kg = { };
-
       isGamingCapable = true;
       isGraphical = true;
       isConfigBuilder = true;

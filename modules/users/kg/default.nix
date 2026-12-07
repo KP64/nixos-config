@@ -4,7 +4,11 @@ let
 in
 {
   den = {
-    users.${user}.isAdmin = true;
+    users.${user} = {
+      hosts = [ (den.lib.cond.predicate "allHosts") ];
+
+      isAdmin = true;
+    };
 
     aspects.${user} = { host, ... }: {
       includes =
@@ -60,7 +64,7 @@ in
         }
       ];
 
-      provides.to-hosts.nixos = { config, host, ... }: {
+      provides.to-hosts.nixos = { config, ... }: {
         programs = lib.optionalAttrs host.isDesktop {
           ausweisapp = {
             enable = true;
@@ -127,9 +131,6 @@ in
             ++ (lib.optionals host.isDesktop (
               with pkgs;
               [
-                # TODO: Remove when group is dissolved
-                whatsapp-electron
-
                 kicad
                 bluetui
                 caligula

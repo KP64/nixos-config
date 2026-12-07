@@ -10,7 +10,6 @@
       ];
 
       sh = [
-        # TODO: Check bash stuff
         "bash"
         "checkbashisms"
 
