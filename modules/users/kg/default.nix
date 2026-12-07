@@ -119,6 +119,7 @@ in
             igrep
             systemctl-tui
             k9s
+            kubernix
           ])
           ++ (lib.optionals host.isDesktop (
             with pkgs;
