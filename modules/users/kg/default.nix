@@ -118,6 +118,7 @@ in
           (with pkgs; [
             igrep
             systemctl-tui
+            k9s
           ])
           ++ (lib.optionals host.isDesktop (
             with pkgs;
