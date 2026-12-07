@@ -1,29 +1,61 @@
 {
   plugins.lint = {
     enable = true;
-    lazyLoad.settings.event = "DeferredUIEnter";
-    # Do not add linters that are easily breakable by their version.
-    # These packages "overwrite" whatever is installed by devShells.
-    # E.g.:
-    # Let's say Clippy 1.88.0 is installed by nixpkgs but the rust
-    # project uses lints from 1.89.0, then Clippy will error out.
-    autoInstall = {
-      enable = true;
-      overrides = {
-        clippy = null;
-      };
-    };
+    # Devshells should install them!
+    autoInstall.enable = false;
     lintersByFt = {
-      bash = [ "shellcheck" ];
-      sh = [ "shellcheck" ];
-      docker = [ "hadolint" ];
+      ".*/.github/workflows/.*%.yml" = [
+        "actionlint"
+        "zizmor"
+      ];
+
+      sh = [
+        # TODO: Check bash stuff
+        "bash"
+        "checkbashisms"
+
+        "shellcheck"
+      ];
+      make = [ "checkmake" ];
+      java = [ "checkstyle" ];
+      tex = [
+        "chktex"
+        "lacheck"
+      ];
+      env = [ "dotenv_linter" ];
+      cpp = [
+        "clangtidy"
+        "cppcheck"
+        "cpplint"
+      ];
+      editorconfig = [ "editorconfig-checker" ];
+      go = [
+        "fieldalignment"
+        "golangcilint"
+        "revive"
+      ];
+      dockerfile = [
+        "droast"
+        "hadolint"
+      ];
+      html = [ "htmlhint" ];
       rust = [ "clippy" ];
       nix = [
+        "nix"
         "deadnix"
         "statix"
       ];
-      python = [ "ruff" ];
-      markdown = [ "markdownlint" ];
+      tf = [ "tofu" ];
+      python = [
+        "ruff"
+        "mypy"
+      ];
+      markdown = [
+        "mado"
+        "markdownlint"
+        "markdownlint-cli2"
+        "rumdl"
+      ];
     };
   };
 }
