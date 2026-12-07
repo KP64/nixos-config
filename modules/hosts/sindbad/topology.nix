@@ -1,16 +1,11 @@
-toplevel:
-let
-  userName = "kg";
-  hostName = "sindbad";
-in
-{
+{ config, ... }: {
   perSystem.topology.modules =
     let
-      inherit (toplevel.config.lib.flake.util) getAsset;
+      inherit (config.lib.flake.util) getAsset;
     in
     [
       {
-        nodes.${hostName} = {
+        nodes.sindbad = {
           deviceType = "device";
           deviceIcon = getAsset {
             file = "arch.svg";
@@ -29,20 +24,4 @@ in
         };
       }
     ];
-
-  den = {
-    # TODO: Try host aspect
-    homes.x86_64-linux."${userName}@${hostName}" = {
-      isGamingCapable = true;
-      isGraphical = true;
-      isServer = false;
-      isUsedInteractively = true;
-    };
-    aspects."${userName}@${hostName}" = {
-      homeManager = {
-        targets.genericLinux.enable = true;
-        programs.home-manager.enable = true;
-      };
-    };
-  };
 }

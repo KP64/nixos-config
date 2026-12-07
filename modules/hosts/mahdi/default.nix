@@ -1,7 +1,7 @@
 {
   den = {
     hosts.mahdi = {
-      users.kg.isAdmin = true;
+      users.kg = { };
 
       isServer = true;
       isConfigBuilder = true;

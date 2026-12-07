@@ -22,7 +22,7 @@ toplevel@{ den, inputs, ... }:
           trustCaches = false;
         };
 
-      users.kg.isAdmin = true;
+      users.kg = { };
 
       isServer = true;
 
