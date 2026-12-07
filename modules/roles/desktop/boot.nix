@@ -22,7 +22,7 @@
           enable = true;
           useXkbConfig = true;
           config = {
-            hwaccel = true;
+            hwaccel = config.hardware.graphics.enable;
             libseat = true;
             font-name = "JetBrainsMono Nerd Font Mono";
           };
