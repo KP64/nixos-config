@@ -3,19 +3,18 @@
 @example $"Show (ansi yellow)main(ansi reset) topology" {topo main}
 @example $"Show (ansi yellow)network(ansi reset) topology" {topo network}
 def main [topology_type?: string]: nothing -> nothing {
-    const all_topology_types = ["main" "network"]
+    nom build $".#topology.($env.SYSTEM).config.output" --accept-flake-config
 
-    nom build .#topology.((uname).machine)-((uname).kernel-name | str lowercase).config.output --accept-flake-config
-
-    let chosen = if ($topology_type | is-empty) {
+    if $topology_type == null {
         return
-    } else if $topology_type in $all_topology_types {
-        $topology_type
-    } else {
-        $all_topology_types
+    }
+
+    let topology_types = glob result/*.svg | each { path parse | get stem }
+    if $topology_type not-in $topology_types {
+        $topology_types
         | each { $"(ansi yellow)($in)(ansi reset)" }
         | str join " or "
         | error make --unspanned $"No such topology. Should be either ($in)"
     }
-    kitten icat result/($chosen).svg
+    kitten icat result/($topology_type).svg
 }
