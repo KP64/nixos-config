@@ -57,16 +57,6 @@
               pkgs.tmux
               inputs'.nix-minecraft.packages.nix-modrinth-prefetch
             ])
-            (writeCustomScript "deploy" (
-              with pkgs;
-              [
-                sops
-                gitMinimal
-                ssh-to-age
-                nixos-anywhere
-                openssh
-              ]
-            ))
           ];
       };
     };
