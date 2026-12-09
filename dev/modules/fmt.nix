@@ -9,31 +9,23 @@ toplevel@{ inputs, ... }:
 
       inherit (toplevel.config.lib.flake.util) getRelativePath;
 
-      getConfigs = toplevelConfig: toplevelConfig |> builtins.attrValues |> map (topconf: topconf.config);
+      getConfigs = configurations: configurations |> builtins.attrValues |> map (c: c.config);
       nixosConfigs = getConfigs toplevel.config.flake.nixosConfigurations;
-      hmConfigs = getConfigs toplevel.config.flake.homeConfigurations;
+      hmConfigs =
+        getConfigs toplevel.config.flake.homeConfigurations
+        ++ builtins.concatMap (c: builtins.attrValues c.home-manager.users) nixosConfigs;
 
-      nixosUserHmConfigs =
-        nixosConfigs
-        |> map (cfg: cfg.home-manager.users)
-        |> map builtins.attrValues
-        |> lib.flatten;
+      sopsFiles =
+        nixosConfigs ++ hmConfigs
+        |> builtins.concatMap (c: builtins.attrValues c.sops.secrets)
+        |> map (secret: getRelativePath secret.sopsFile)
+        |> lib.unique;
 
       facterFiles =
         nixosConfigs
         |> map (c: c.hardware.facter.reportPath)
         |> builtins.filter (p: p != null)
         |> map getRelativePath;
-
-      getSecretsPaths =
-        secrets:
-        secrets
-        |> map builtins.attrValues
-        |> lib.flatten
-        |> map (secret: secret.sopsFile)
-        |> map getRelativePath;
-
-      getSopsFiles = cfg: cfg |> map (cfg: cfg.sops.secrets) |> getSecretsPaths;
     in
     {
       treefmt = {
@@ -42,15 +34,14 @@ toplevel@{ inputs, ... }:
             # NOTE: Ignores udev rule files
             "*.rules"
           ]
-          ++ lib.unique (
-            (getSopsFiles nixosConfigs) ++ (getSopsFiles nixosUserHmConfigs) ++ (getSopsFiles hmConfigs)
-          );
+          ++ sopsFiles;
           formatter = {
             svg-optimizer =
               let
                 filetype = "svg";
               in
               {
+                includes = [ "*.${filetype}" ];
                 command =
                   pkgs.writers.writeNuBin "${filetype}-optimizer" # nu
                     ''
@@ -63,14 +54,12 @@ toplevel@{ inputs, ... }:
 
                               let is_changed = (${lib.getExe' pkgs.uutils-diffutils "cmp"} $file $tmp | complete | get exit_code) != 0
                               if $is_changed {
-                                  mv -f $tmp $file
-                              } else {
-                                  rm -p $tmp
+                                  mv --force $tmp $file
                               }
+                              rm --force --permanent $tmp
                           }
                       }
                     '';
-                includes = [ "*.${filetype}" ];
               };
             # TODO: Remove once nufmt is back in treefmt-nix
             #        - https://github.com/numtide/treefmt-nix/pull/489
