@@ -33,6 +33,14 @@
             yaml-language-server
             vscode-json-languageserver
 
+            mado
+            markdownlint-cli
+            markdownlint-cli2
+            rumdl
+
+            deadnix
+            checkbashisms
+
             nix-init
             nix-melt
             nix-output-monitor
