@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "andrej-karpathy-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776679504,
+        "narHash": "sha256-4z/wRdYH7UXRzF8RJU0sw8xbpx0BW/7CBv5sVEC2knY=",
+        "owner": "multica-ai",
+        "repo": "andrej-karpathy-skills",
+        "rev": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "multica-ai",
+        "repo": "andrej-karpathy-skills",
+        "type": "github"
+      }
+    },
     "argononed": {
       "flake": false,
       "locked": {
@@ -13,6 +29,22 @@
       "original": {
         "owner": "nvmd",
         "repo": "argononed",
+        "type": "github"
+      }
+    },
+    "avoid-ai-writing": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796670802,
+        "narHash": "sha256-n1iEMC4CO3gwtoKA9kOwZV5NK6hqVPEBErOh/EIikRY=",
+        "owner": "conorbronsdon",
+        "repo": "avoid-ai-writing",
+        "rev": "8a588e8bbe310d9efa57002c861068df9924babf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "conorbronsdon",
+        "repo": "avoid-ai-writing",
         "type": "github"
       }
     },
@@ -67,6 +99,54 @@
       "original": {
         "owner": "catppuccin",
         "repo": "nix",
+        "type": "github"
+      }
+    },
+    "caveman": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796727811,
+        "narHash": "sha256-Hra/NLY0SHebQ/UtflCmbmQ2+jGlYnNFcRpi0lqNTpE=",
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "rev": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "type": "github"
+      }
+    },
+    "cc-safety-net": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796726023,
+        "narHash": "sha256-MgDoAy0BqGnm2BCbTtJSx/U4M0fvNaXVkJblNn7VHK8=",
+        "owner": "kenryu42",
+        "repo": "cc-safety-net",
+        "rev": "d5bd1522190d2700da4192eae7456ff3d539d9a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kenryu42",
+        "repo": "cc-safety-net",
+        "type": "github"
+      }
+    },
+    "claude-plugins-official": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796771480,
+        "narHash": "sha256-0mSq7Z0Dcr5/2G3mU1FoNLTB4Tx3tu8WWnNF4xvvS0E=",
+        "owner": "anthropics",
+        "repo": "claude-plugins-official",
+        "rev": "97d48671a0c2549d39b604f82d76fbd4e73e9d6a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anthropics",
+        "repo": "claude-plugins-official",
         "type": "github"
       }
     },
@@ -672,11 +752,32 @@
         "type": "github"
       }
     },
+    "ponytail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795314718,
+        "narHash": "sha256-5m6JW3U6EMYUg4YVLh7nRRTWGY3shrFQ0wK0bediVFc=",
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "andrej-karpathy-skills": "andrej-karpathy-skills",
+        "avoid-ai-writing": "avoid-ai-writing",
         "bedrock-on-linux": "bedrock-on-linux",
         "better-fox": "better-fox",
         "catppuccin": "catppuccin",
+        "caveman": "caveman",
+        "cc-safety-net": "cc-safety-net",
+        "claude-plugins-official": "claude-plugins-official",
         "den": "den",
         "disko": "disko",
         "files": "files",
@@ -698,7 +799,9 @@
         "nixvim": "nixvim",
         "nur": "nur",
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts",
-        "sops-nix": "sops-nix"
+        "ponytail": "ponytail",
+        "sops-nix": "sops-nix",
+        "superpowers": "superpowers"
       }
     },
     "rust-overlay": {
@@ -739,6 +842,22 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "superpowers": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793744227,
+        "narHash": "sha256-rP5YsyGuPd9YSW/Fj3aukrq1bLuV+nwwQMK4JaZQgkI=",
+        "owner": "obra",
+        "repo": "superpowers",
+        "rev": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obra",
+        "repo": "superpowers",
         "type": "github"
       }
     },

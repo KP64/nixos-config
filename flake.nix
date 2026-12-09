@@ -39,6 +39,18 @@
   };
 
   inputs = {
+    andrej-karpathy-skills = {
+      type = "github";
+      owner = "multica-ai";
+      repo = "andrej-karpathy-skills";
+      flake = false;
+    };
+    avoid-ai-writing = {
+      type = "github";
+      owner = "conorbronsdon";
+      repo = "avoid-ai-writing";
+      flake = false;
+    };
     bedrock-on-linux = {
       url = "github:Wyze3306/BedrockOnLinux";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,6 +65,24 @@
       type = "github";
       owner = "catppuccin";
       repo = "nix";
+    };
+    caveman = {
+      type = "github";
+      owner = "JuliusBrussee";
+      repo = "caveman";
+      flake = false;
+    };
+    cc-safety-net = {
+      type = "github";
+      owner = "kenryu42";
+      repo = "cc-safety-net";
+      flake = false;
+    };
+    claude-plugins-official = {
+      type = "github";
+      owner = "anthropics";
+      repo = "claude-plugins-official";
+      flake = false;
     };
     den = {
       type = "github";
@@ -203,11 +233,23 @@
       owner = "drupol";
       repo = "pkgs-by-name-for-flake-parts";
     };
+    ponytail = {
+      type = "github";
+      owner = "DietrichGebert";
+      repo = "ponytail";
+      flake = false;
+    };
     sops-nix = {
       type = "github";
       owner = "Mic92";
       repo = "sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    superpowers = {
+      type = "github";
+      owner = "obra";
+      repo = "superpowers";
+      flake = false;
     };
   };
 }
