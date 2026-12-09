@@ -1,21 +1,22 @@
 { den, inputs, ... }:
-let
-  github = owner: repo: {
-    type = "github";
-    inherit owner repo;
-    flake = false;
-  };
-in
 {
-  flake-file.inputs = {
-    claude-plugins-official = github "anthropics" "claude-plugins-official";
-    ponytail = github "DietrichGebert" "ponytail";
-    andrej-karpathy-skills = github "multica-ai" "andrej-karpathy-skills";
-    superpowers = github "obra" "superpowers";
-    caveman = github "JuliusBrussee" "caveman";
-    avoid-ai-writing = github "conorbronsdon" "avoid-ai-writing";
-    cc-safety-net = github "kenryu42" "cc-safety-net";
-  };
+  flake-file.inputs =
+    builtins.mapAttrs
+      (repo: owner: {
+        type = "github";
+        inherit repo owner;
+        flake = false;
+      })
+      {
+        claude-plugins-official = "anthropics";
+        ponytail = "DietrichGebert";
+        andrej-karpathy-skills = "multica-ai";
+        superpowers = "obra";
+        caveman = "JuliusBrussee";
+        avoid-ai-writing = "conorbronsdon";
+        cc-safety-net = "kenryu42";
+        kicad-happy = "aklofas";
+      };
 
   den.aspects.kg = {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
@@ -47,6 +48,8 @@ in
             theme = "dark-ansi";
             outputStyle = "Concise";
 
+            permissions.allow = [ "Read(/nix/store/**)" ];
+
             effortLevel = "max";
 
             enabledPlugins = {
@@ -57,6 +60,9 @@ in
               "ponytail@ponytail" = true;
               "avoid-ai-writing@avoid-ai-writing" = true;
               "fact-check@avoid-ai-writing" = true;
+              "kicad-happy@kicad-happy" = true;
+              "caveman@caveman" = true;
+              "superpowers@superpowers" = true;
             };
 
             attribution = {
@@ -68,18 +74,18 @@ in
 
           rules = { };
           agents = { };
-          plugins = {
-            inherit (inputs)
-              superpowers
-              caveman
-              cc-safety-net
-              ;
-          };
+          plugins = { inherit (inputs) cc-safety-net; };
           marketplaces = {
             # "claude-plugins-official" is reserved for the built-in remote one.
             official = inputs.claude-plugins-official;
             karpathy-skills = inputs.andrej-karpathy-skills;
-            inherit (inputs) avoid-ai-writing ponytail;
+            inherit (inputs)
+              avoid-ai-writing
+              caveman
+              kicad-happy
+              ponytail
+              superpowers
+              ;
           };
         };
       };

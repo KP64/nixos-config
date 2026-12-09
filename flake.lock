@@ -337,6 +337,22 @@
         "type": "github"
       }
     },
+    "kicad-happy": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794779954,
+        "narHash": "sha256-A+qas/v9fAoGuCEVSHO5V8hOeJKMSNHwsLBfznVfDss=",
+        "owner": "aklofas",
+        "repo": "kicad-happy",
+        "rev": "6b9767e19979cdef91631573753b1547efdbeab9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "aklofas",
+        "repo": "kicad-happy",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -785,6 +801,7 @@
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "kicad-happy": "kicad-happy",
         "lanzaboote": "lanzaboote",
         "musnix": "musnix",
         "neovim-nightly-overlay": "neovim-nightly-overlay",

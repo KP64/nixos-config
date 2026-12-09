@@ -128,6 +128,12 @@
       owner = "denful";
       repo = "import-tree";
     };
+    kicad-happy = {
+      type = "github";
+      owner = "aklofas";
+      repo = "kicad-happy";
+      flake = false;
+    };
     lanzaboote = {
       type = "github";
       owner = "nix-community";
