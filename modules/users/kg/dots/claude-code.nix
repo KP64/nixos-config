@@ -50,8 +50,6 @@
 
             permissions.allow = [ "Read(/nix/store/**)" ];
 
-            effortLevel = "max";
-
             enabledPlugins = {
               "claude-code-setup@official" = true;
               "code-simplifier@official" = true;
