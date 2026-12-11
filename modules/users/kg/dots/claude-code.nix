@@ -21,72 +21,79 @@
   den.aspects.kg = {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
-    homeManager = { lib, pkgs, ... }: {
-      programs = {
-        mcp = {
-          enable = true;
-          servers.nushell = {
-            enabled = true;
-            command = lib.getExe pkgs.nushell;
-            args = [ "--mcp" ];
-          };
-        };
-
-        claude-code = {
-          enable = true;
-          enableMcpIntegration = true;
-
-          # Plugin hooks/skills shell out to node.
-          package = pkgs.claude-code.overrideAttrs (old: {
-            postInstall = (old.postInstall or "") + ''
-              wrapProgram $out/bin/claude --prefix PATH : ${lib.makeBinPath [ pkgs.nodejs ]}
-            '';
-          });
-
-          settings = {
-            model = "claude-opus-5-5";
-            theme = "dark-ansi";
-            outputStyle = "Concise";
-
-            permissions.allow = [ "Read(/nix/store/**)" ];
-
-            enabledPlugins = {
-              "claude-code-setup@official" = true;
-              "code-simplifier@official" = true;
-              "claude-security@official" = true;
-              "andrej-karpathy-skills@karpathy-skills" = true;
-              "ponytail@ponytail" = true;
-              "avoid-ai-writing@avoid-ai-writing" = true;
-              "fact-check@avoid-ai-writing" = true;
-              "kicad-happy@kicad-happy" = true;
-              "caveman@caveman" = true;
-              "superpowers@superpowers" = true;
-            };
-
-            attribution = {
-              commit = "";
-              pr = "";
-              sessionUrl = false;
+    homeManager =
+      {
+        host,
+        lib,
+        pkgs,
+        ...
+      }:
+      lib.optionalAttrs (host.isUsedInteractively && !host.isServer) {
+        programs = {
+          mcp = {
+            enable = true;
+            servers.nushell = {
+              enabled = true;
+              command = lib.getExe pkgs.nushell;
+              args = [ "--mcp" ];
             };
           };
 
-          rules = { };
-          agents = { };
-          plugins = { inherit (inputs) cc-safety-net; };
-          marketplaces = {
-            # "claude-plugins-official" is reserved for the built-in remote one.
-            official = inputs.claude-plugins-official;
-            karpathy-skills = inputs.andrej-karpathy-skills;
-            inherit (inputs)
-              avoid-ai-writing
-              caveman
-              kicad-happy
-              ponytail
-              superpowers
-              ;
+          claude-code = {
+            enable = true;
+            enableMcpIntegration = true;
+
+            # Plugin hooks/skills shell out to node.
+            package = pkgs.claude-code.overrideAttrs (old: {
+              postInstall = (old.postInstall or "") + ''
+                wrapProgram $out/bin/claude --prefix PATH : ${lib.makeBinPath [ pkgs.nodejs ]}
+              '';
+            });
+
+            settings = {
+              model = "claude-opus-5-5";
+              theme = "dark-ansi";
+              outputStyle = "Concise";
+
+              permissions.allow = [ "Read(/nix/store/**)" ];
+
+              enabledPlugins = {
+                "claude-code-setup@official" = true;
+                "code-simplifier@official" = true;
+                "claude-security@official" = true;
+                "andrej-karpathy-skills@karpathy-skills" = true;
+                "ponytail@ponytail" = true;
+                "avoid-ai-writing@avoid-ai-writing" = true;
+                "fact-check@avoid-ai-writing" = true;
+                "kicad-happy@kicad-happy" = true;
+                "caveman@caveman" = true;
+                "superpowers@superpowers" = true;
+              };
+
+              attribution = {
+                commit = "";
+                pr = "";
+                sessionUrl = false;
+              };
+            };
+
+            rules = { };
+            agents = { };
+            plugins = { inherit (inputs) cc-safety-net; };
+            marketplaces = {
+              # "claude-plugins-official" is reserved for the built-in remote one.
+              official = inputs.claude-plugins-official;
+              karpathy-skills = inputs.andrej-karpathy-skills;
+              inherit (inputs)
+                avoid-ai-writing
+                caveman
+                kicad-happy
+                ponytail
+                superpowers
+                ;
+            };
           };
         };
       };
-    };
   };
 }
