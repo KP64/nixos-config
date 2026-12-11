@@ -3,7 +3,7 @@
 @example $"Show (ansi yellow)main(ansi reset) topology" {topo main}
 @example $"Show (ansi yellow)network(ansi reset) topology" {topo network}
 def main [topology_type?: string]: nothing -> nothing {
-    nom build $".#topology.($env.SYSTEM).config.output" --accept-flake-config
+    rom build $".#topology.($env.SYSTEM).config.output" -- --accept-flake-config
 
     if $topology_type == null {
         return

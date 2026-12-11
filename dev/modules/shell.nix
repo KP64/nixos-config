@@ -43,13 +43,13 @@
 
             nix-init
             nix-melt
-            nix-output-monitor
+            rom
           ])
           ++ [
             (writeCustomScript "topo" (
               with pkgs;
               [
-                nix-output-monitor
+                rom
                 kitty
               ]
             ))
