@@ -28,13 +28,16 @@
         pkgs,
         ...
       }:
+      let
+        nushell = lib.getExe pkgs.nushell;
+      in
       lib.optionalAttrs (host.isUsedInteractively && !host.isServer) {
         programs = {
           mcp = {
             enable = true;
             servers.nushell = {
               enabled = true;
-              command = lib.getExe pkgs.nushell;
+              command = nushell;
               args = [ "--mcp" ];
             };
           };
@@ -49,6 +52,12 @@
                 wrapProgram $out/bin/claude --prefix PATH : ${lib.makeBinPath [ pkgs.nodejs ]}
               '';
             });
+
+            lspServers.nushell = {
+              command = nushell;
+              args = [ "--lsp" ];
+              extensionToLanguage.".nu" = "nushell";
+            };
 
             settings = {
               model = "claude-opus-5-5";
