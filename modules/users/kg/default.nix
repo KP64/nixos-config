@@ -142,8 +142,6 @@ in
             ));
         };
 
-        services.pueue.enable = true;
-
         programs = {
           bat.enable = true;
           cava.enable = host.isDesktop;
