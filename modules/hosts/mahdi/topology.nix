@@ -14,7 +14,7 @@ toplevel: {
           };
           info = with config.hardware.facter.report.smbios.system; "${manufacturer} ${product}";
         };
-        interfaces.wlp130s0f0.network = "home";
+        interfaces.wlan0.network = "home";
       };
     };
 }

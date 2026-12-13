@@ -7,8 +7,8 @@
         addr = "220";
       in
       {
-        systemd.network.networks."10-wlp130s0f0" = {
-          name = "wlp130s0f0";
+        systemd.network.networks."10-wlan0" = {
+          name = "wlan0";
           DHCP = "ipv4";
           networkConfig = {
             IPv6AcceptRA = true;
