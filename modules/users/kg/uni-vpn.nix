@@ -66,7 +66,7 @@
           RuntimeDirectoryMode = "0700";
           ExecStartPre = [
             "${pkgs.writers.writeNu "openvpn-uni-askpass" # nu
-              ''${lib.getExe' pkgs.systemd "systemd-ask-password"} "VPN Key-Passwort:" | save -f ${passPath}''
+              ''${lib.getExe' pkgs.systemdMinimal "systemd-ask-password"} "VPN Key-Passwort:" | save -f ${passPath}''
             }"
           ];
         };

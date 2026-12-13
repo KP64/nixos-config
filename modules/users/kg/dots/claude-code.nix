@@ -64,8 +64,6 @@
               theme = "dark-ansi";
               outputStyle = "Concise";
 
-              permissions.allow = [ "Read(/nix/store/**)" ];
-
               enabledPlugins = {
                 "claude-code-setup@official" = true;
                 "code-simplifier@official" = true;

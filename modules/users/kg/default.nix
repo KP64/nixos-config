@@ -120,7 +120,7 @@ in
             layout = "de";
             options = [ "caps:escape" ];
           };
-          language.base = "ru_RU.UTF-8";
+          language.base = lib.mkIf host.isDesktop "ru_RU.UTF-8";
           packages =
             (with pkgs; [
               igrep
