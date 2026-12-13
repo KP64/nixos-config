@@ -9,9 +9,8 @@
       ...
     }:
     lib.optionalAttrs host.isDesktop {
-
       fonts.packages = lib.optional (
-        with config.services; bootvine.enable && kmscon.enable
+        config.services.bootvine.enable && config.services.kmscon.enable
       ) pkgs.nerd-fonts.jetbrains-mono;
 
       services = {
