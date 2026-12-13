@@ -12,7 +12,6 @@
 
         extraPackages = with pkgs; [
           exiftool
-          mediainfo
           ouch
           rich-cli
         ];
@@ -24,7 +23,6 @@
           {
             inherit (yaziPlugins)
               chmod
-              mediainfo
               mount
               ouch
               piper
@@ -58,56 +56,6 @@
         initLua = ./init.lua;
 
         keymap.mgr.prepend_keymap = [
-          {
-            on = "<F3>";
-            run = "plugin mediainfo -- toggle-metadata";
-            desc = "Toggle media preview metadata";
-          }
-          {
-            on = "<F4>";
-            run = "plugin mediainfo -- toggle-preview";
-            desc = "Toggle media preview image";
-          }
-          {
-            on = "<F6>";
-            run = "plugin mediainfo -- hide-metadata";
-            desc = "Hide media preview metadata";
-          }
-          {
-            on = "<F7>";
-            run = "plugin mediainfo -- hide-preview";
-            desc = "Hide media preview image";
-          }
-          {
-            on = "<F8>";
-            run = "plugin mediainfo -- show-metadata";
-            desc = "Show media preview metadata";
-          }
-          {
-            on = "<F9>";
-            run = "plugin mediainfo -- show-preview";
-            desc = "Show media preview image";
-          }
-          {
-            on = "<F5>";
-            run = "plugin mediainfo -- reset";
-            desc = "Reset media preview to default settings";
-          }
-          {
-            on = "<F10>";
-            run = "plugin mediainfo -- --toggle-preview --toggle-metadata";
-            desc = "Toggle both media preview image and metadata";
-          }
-          {
-            on = "<F11>";
-            run = "plugin mediainfo -- --show-preview --hide-metadata";
-            desc = "Show media preview image and hide metadata";
-          }
-          {
-            on = "<F12>";
-            run = "plugin mediainfo -- --show-preview --hide-metadata --reset --show-metadata --hide-preview";
-            desc = "Show media preview image and hide metadata";
-          }
           {
             on = "M";
             run = "plugin mount";
@@ -202,31 +150,17 @@
         ) 9);
 
         settings = {
-          tasks.image_alloc = 1024 * 1024 * 1024; # 1024MB needed for large media(info) files
           plugin = {
-            prepend_previewers =
-              (map
-                (mime: {
-                  inherit mime;
-                  run = "mediainfo";
-                })
-                [
-                  "{audio,video,image}/*"
-                  "application/{subrip,postscript,illustrator,dvb.ait,vnd.adobe.illustrator,eps}"
-                  "image/x-eps"
-                  "*.{ai,eps,ait}"
-                ]
-              )
-              ++ [
-                {
-                  url = "*.{csv,md,rst,ipynb,json}";
-                  run = "rich-preview";
-                }
-                {
-                  mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
-                  run = "ouch --show-file-icons";
-                }
-              ];
+            prepend_previewers = [
+              {
+                url = "*.{csv,md,rst,ipynb,json}";
+                run = "rich-preview";
+              }
+              {
+                mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
+                run = "ouch --show-file-icons";
+              }
+            ];
             append_previewers = [
               {
                 url = "*";
