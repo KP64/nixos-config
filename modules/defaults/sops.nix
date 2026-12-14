@@ -7,6 +7,8 @@
   };
 
   den.default = {
+    homeManager.imports = [ inputs.sops-nix.homeModules.default ];
+
     nixos = { config, lib, ... }: {
       imports = [ inputs.sops-nix.nixosModules.default ];
 
@@ -28,15 +30,6 @@
         };
       };
       users.users.root.hashedPasswordFile = config.sops.secrets.root_password.path;
-    };
-
-    homeManager = { config, ... }: {
-      imports = [ inputs.sops-nix.homeModules.default ];
-
-      sops = {
-        age.sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
-        defaultSopsFile = "${self}/modules/users/${config.home.username}/secrets.yaml";
-      };
     };
   };
 }

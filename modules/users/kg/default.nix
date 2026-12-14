@@ -142,6 +142,11 @@ in
             ));
         };
 
+        sops = {
+          age.sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
+          defaultSopsFile = ./secrets.yaml;
+        };
+
         programs = {
           bat.enable = true;
           cava.enable = host.isDesktop;
