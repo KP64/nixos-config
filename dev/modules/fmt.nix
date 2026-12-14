@@ -75,7 +75,6 @@ toplevel@{ inputs, ... }:
           # ❄️ Nix
           deadnix.enable = true;
           statix.enable = true;
-          nixf-diagnose.enable = true;
           nixfmt = {
             enable = true;
             package = pkgs.nixfmt-rs;
@@ -92,18 +91,17 @@ toplevel@{ inputs, ... }:
           # 🐚 Shell
           shfmt = {
             enable = true;
-            indent_size = 2;
             simplify = true;
           };
-          shellcheck.enable = true;
+          shellcheck = {
+            enable = true;
+            extra-checks = [ "all" ];
+          };
 
           # 🪐 Lua
           stylua = {
             enable = true;
-            settings = {
-              indent_type = "Spaces";
-              sort_requires.enabled = true;
-            };
+            settings.sort_requires.enabled = true;
           };
 
           # JSON
@@ -113,7 +111,7 @@ toplevel@{ inputs, ... }:
           prettier.enable = true;
           typos = {
             enable = true;
-            # NOTE: This prevents easily unnoticeable false positives
+            # NOTE: This prevents easily unnoticeable changes of false positives
             autoFix = false;
             sort = true;
             isolated = true;
@@ -124,13 +122,8 @@ toplevel@{ inputs, ... }:
                   "enew"
                   "facter"
                   "noice"
-                  "HAE" # LTT Channel ID
-                  "ND" # navidrome.env sops content
                 ];
-                files.extend-exclude = facterFiles ++ [
-                  ".attr*"
-                  "env-vars"
-                ];
+                files.extend-exclude = facterFiles;
               }
             );
           };
