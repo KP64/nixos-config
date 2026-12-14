@@ -113,7 +113,7 @@ in
         };
       };
 
-      homeManager = { pkgs, ... }: {
+      homeManager = { config, pkgs, ... }: {
         home = {
           shellAliases.c = "clear";
           keyboard = {
@@ -125,17 +125,14 @@ in
             (with pkgs; [
               igrep
               systemctl-tui
-              k9s
-              kubernix
             ])
             ++ (lib.optionals host.isDesktop (
               with pkgs;
               [
-                kicad
                 bluetui
                 caligula
-                manga-tui
-                nyancat
+                kicad
+                kubernix
                 signal-desktop
                 yubioath-flutter
               ]
