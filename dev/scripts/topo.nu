@@ -9,7 +9,7 @@ def main [topology_type?: string]: nothing -> nothing {
         return
     }
 
-    let topology_types = glob result/*.svg | each { path parse | get stem }
+    let topology_types: list<string> = glob result/*.svg | each { path parse | get stem }
     if $topology_type not-in $topology_types {
         $topology_types
         | each { $"(ansi yellow)($in)(ansi reset)" }

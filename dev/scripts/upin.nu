@@ -3,9 +3,9 @@
 @example "Update single input" {upin nixpkgs}
 @example "Update multiple inputs" {upin nixpkgs disko}
 def main [...inputs_to_update: string]: nothing -> nothing {
-    let all_inputs = nix eval --file flake.nix inputs --apply builtins.attrNames --json | from json --strict
+    let all_inputs: list<string> = nix eval --file flake.nix inputs --apply builtins.attrNames --json | from json --strict
 
-    let selection = if ($inputs_to_update | is-not-empty) {
+    let selection: list<string> = if ($inputs_to_update | is-not-empty) {
         $inputs_to_update
     } else {
         $all_inputs | input list --fuzzy --multi "Inputs"
