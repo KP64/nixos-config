@@ -16,7 +16,7 @@
               name: packages:
               let
                 prefixPath = packages: {
-                  makeWrapperArgs = [
+                  makeWrapperArgs = lib.optionals (packages != [ ]) [
                     "--prefix"
                     "PATH"
                     ":"
@@ -24,9 +24,7 @@
                   ];
                 };
               in
-              pkgs.writers.writeNuBin name (lib.optionalAttrs (packages != [ ]) (prefixPath packages)) (
-                builtins.readFile ../scripts/${name}.nu
-              );
+              pkgs.writers.writeNuBin name (prefixPath packages) (builtins.readFile ../scripts/${name}.nu);
           in
           (with pkgs; [
             nil
