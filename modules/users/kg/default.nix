@@ -6,6 +6,7 @@ in
   den = {
     users.${user} = {
       hosts = [ (den.lib.cond.predicate "allHosts") ];
+      classes = [ "homeManager" ];
 
       isAdmin = true;
     };

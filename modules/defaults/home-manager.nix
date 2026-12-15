@@ -1,4 +1,4 @@
-{ lib, inputs, ... }: {
+{ inputs, ... }: {
   flake-file.inputs.home-manager = {
     type = "github";
     owner = "nix-community";
@@ -8,25 +8,22 @@
 
   imports = [ inputs.home-manager.flakeModules.home-manager ];
 
-  den = {
-    schema.user.classes = lib.mkDefault [ "homeManager" ];
-    default =
-      let
-        defaults = {
-          overwriteBackup = true;
-          backupFileExtension = "hm-backup";
-        };
-      in
-      {
-        nixos.home-manager = defaults // {
-          startAsUserService = true;
-          useUserPackages = true;
-          useGlobalPkgs = true;
-        };
-
-        homeManager.home = defaults // {
-          preferXdgDirectories = true;
-        };
+  den.default =
+    let
+      defaults = {
+        overwriteBackup = true;
+        backupFileExtension = "hm-backup";
       };
-  };
+    in
+    {
+      nixos.home-manager = defaults // {
+        startAsUserService = true;
+        useUserPackages = true;
+        useGlobalPkgs = true;
+      };
+
+      homeManager.home = defaults // {
+        preferXdgDirectories = true;
+      };
+    };
 }
