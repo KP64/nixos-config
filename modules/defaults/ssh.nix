@@ -3,6 +3,7 @@
   #       be accessible any time for various reasons
   den.default = {
     nixos = { pkgs, ... }: {
+      # TODO: Add crowdsec with SSH trap for Servers and "mobile" devices.
       services.openssh = {
         enable = true;
         startWhenNeeded = true;
@@ -24,15 +25,6 @@
               '';
             }
           );
-        };
-      };
-
-      # TODO: Replace with crowdsec
-      services.fail2ban = {
-        enable = true;
-        bantime-increment = {
-          enable = true;
-          rndtime = "10m";
         };
       };
     };
