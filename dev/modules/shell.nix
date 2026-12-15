@@ -30,6 +30,7 @@
             nil
             yaml-language-server
             vscode-json-languageserver
+            nixfmt-rs
 
             mado
             markdownlint-cli
@@ -59,7 +60,6 @@
                 gum
               ]
             ))
-            # TODO: Move this to minecraft aspect. Hosts without config but run MC benefit from this.
             (writeCustomScript "minecraft" [
               pkgs.tmux
               inputs'.nix-minecraft.packages.nix-modrinth-prefetch
