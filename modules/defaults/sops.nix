@@ -16,6 +16,7 @@
       #         -> Needed for Sops-Nix
       services.openssh.generateHostKeys = true;
 
+      # TODO: Change to PQ key
       sops = {
         age.sshKeyFile = "/etc/ssh/ssh_host_ed25519_key";
         defaultSopsFile =
@@ -23,13 +24,7 @@
             path = "${self}/modules/hosts/${config.networking.hostName}/secrets.yaml";
           in
           lib.mkIf (builtins.pathExists path) path;
-        secrets.root_password = {
-          neededForUsers = true;
-          key = "password";
-          sopsFile = "${self}/secrets/root-password.yaml";
-        };
       };
-      users.users.root.hashedPasswordFile = config.sops.secrets.root_password.path;
     };
   };
 }

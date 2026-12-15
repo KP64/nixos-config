@@ -1,5 +1,4 @@
 # TODO: Generate this file with the files project
-# TODO: Use SSH Keys
 # TODO: Use PQ Keys
 keys:
   - &admin_kg_aladdin ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISs3to4IOEVfnyIWTsSmw0ES2kjFy1qFuYeQuhmT+42
@@ -8,12 +7,13 @@ keys:
 
   - &host_aladdin ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJWhMuMxKBsd8oyPZXzlO+tX/o6hlwpmwfKk9tG98zQr
   - &host_mahdi ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlUPF1hFCwXvUqiqADazVterpZZRgj0Q75BCh2fA3a4
+  # TODO: Use SSH Keys
   - &host_morgiana age1qqlwzz2cpk5khpdsg28euquv0utnh6725g8acg5wtcfa8gj7n3aqu78fn0
   - &host_sheherazade age146xt2y57kw2n3ccrs9fltspka257e2v46zs7w98p7t4vej7clupqzuldmk
   - &host_zarqa age1kdde6nslzke8u5mqey2mra7h85vdh5gtjz52qygwfd6pgdux5qjqak6euc
 
 creation_rules:
-  - path_regex: secrets\/.+\.yaml$
+  - path_regex: ^secrets/.+\.yaml$
     key_groups:
       - age:
           - *admin_kg_aladdin
@@ -26,7 +26,7 @@ creation_rules:
           - *host_sheherazade
           - *host_zarqa
 
-  - path_regex: modules\/hosts\/sheherazade\/secrets\.yaml$
+  - path_regex: ^modules/hosts/sheherazade/secrets\.yaml$
     key_groups:
       - age:
           - *host_sheherazade
@@ -34,7 +34,7 @@ creation_rules:
           - *admin_kg_mahdi
           - *admin_kg_sindbad
 
-  - path_regex: modules\/hosts\/mahdi\/secrets\.yaml$
+  - path_regex: ^modules/hosts/mahdi/secrets\.yaml$
     key_groups:
       - age:
           - *host_mahdi
@@ -42,7 +42,7 @@ creation_rules:
           - *admin_kg_mahdi
           - *admin_kg_sindbad
 
-  - path_regex: modules\/hosts\/morgiana\/secrets\.yaml$
+  - path_regex: ^modules/hosts/morgiana/secrets\.yaml$
     key_groups:
       - age:
           - *host_morgiana
@@ -50,7 +50,7 @@ creation_rules:
           - *admin_kg_mahdi
           - *admin_kg_sindbad
 
-  - path_regex: modules\/users\/kg\/secrets\.yaml$
+  - path_regex: ^modules/users/(root|kg)/secrets\.yaml$
     key_groups:
       - age:
           - *host_aladdin
