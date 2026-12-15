@@ -83,6 +83,8 @@
 
           </div>
 
+          <p align="center">NixOS since April 2024 • Arch since June 2025</p>
+
           ## 📝 About
 
           A wannabe size fits it all NixOS Configuration using flakes.
