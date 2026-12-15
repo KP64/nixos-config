@@ -29,7 +29,6 @@ in
         sources.default = [
           "lsp"
           "path"
-          "snippets"
           "buffer"
         ];
         completion = {

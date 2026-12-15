@@ -1,6 +1,4 @@
 { lib, ... }: {
-  withNodeJs = true;
-
   viAlias = true;
   vimAlias = true;
 

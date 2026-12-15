@@ -1,15 +1,12 @@
 {
-  performance.combinePlugins.standalonePlugins = [ "friendly-snippets" ];
-
-  plugins = {
-    lspconfig.enable = true;
-    friendly-snippets.enable = true;
-  };
+  plugins.lspconfig.enable = true;
 
   lsp =
     let
       enableAsFallback = {
         enable = true;
+        # NOTE: Reduces closure size. Devshells should just install them.
+        package = null;
         packageFallback = true;
       };
     in
@@ -21,18 +18,16 @@
         jdtls = enableAsFallback;
         just = enableAsFallback;
         lua_ls = enableAsFallback;
-        nil_ls = enableAsFallback // {
-          config.nix.flake.autoEvalInputs = true;
-        };
+        nil_ls = enableAsFallback;
         nushell = enableAsFallback;
         qmlls = enableAsFallback;
         ruff = enableAsFallback;
         rust_analyzer = enableAsFallback;
         statix = enableAsFallback;
-        taplo = enableAsFallback;
+        tombi = enableAsFallback;
         typos_lsp = enableAsFallback;
         tinymist = enableAsFallback // {
-          config.formatterMode = "typststyle";
+          config.formatterMode = "typstyle";
         };
       };
     };

@@ -149,11 +149,6 @@
       repo = "musnix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    neovim-nightly-overlay = {
-      type = "github";
-      owner = "nix-community";
-      repo = "neovim-nightly-overlay";
-    };
     nix-index-database = {
       type = "github";
       owner = "nix-community";

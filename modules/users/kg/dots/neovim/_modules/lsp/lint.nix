@@ -1,18 +1,14 @@
 {
   plugins.lint = {
     enable = true;
-    # Devshells should install them!
-    autoInstall.enable = false;
     lintersByFt = {
       ".*/.github/workflows/.*%.yml" = [
         "actionlint"
         "zizmor"
       ];
-
       sh = [
         "bash"
         "checkbashisms"
-
         "shellcheck"
       ];
       make = [ "checkmake" ];
@@ -38,6 +34,7 @@
         "hadolint"
       ];
       html = [ "htmlhint" ];
+      toml = [ "tombi" ];
       rust = [ "clippy" ];
       nix = [
         "nix"

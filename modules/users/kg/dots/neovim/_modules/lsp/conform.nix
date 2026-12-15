@@ -5,9 +5,7 @@
       cmd = [ "ConformInfo" ];
       event = [ "BufWritePre" ];
     };
-    autoInstall.enable = true;
     settings = {
-      default_format_opts.lsp_format = "fallback";
       format_on_save.timeoutMs = 500;
       formatters_by_ft = {
         html = [ "prettier" ];
@@ -15,18 +13,11 @@
         javascript = [ "prettier" ];
         typescript = [ "prettier" ];
         markdown = [ "prettier" ];
-
-        bash = [
-          "shellcheck"
-          "shfmt"
-        ];
         sh = [
           "shellcheck"
           "shfmt"
         ];
-
         tex = [ "tex-fmt" ];
-
         java = [ "google-java-format" ];
         lua = [ "stylua" ];
         python = [ "ruff" ];
