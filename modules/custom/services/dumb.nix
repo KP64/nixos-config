@@ -5,10 +5,11 @@ toplevel@{ moduleWithSystem, ... }:
     nixos@{ lib, ... }:
     let
       cfg = nixos.config.services.dumb;
+      name = "Dumb";
     in
     {
       options.services.dumb = {
-        enable = lib.mkEnableOption "Dumb";
+        enable = lib.mkEnableOption name;
         package = lib.mkPackageOption config.packages "dumb" { };
         port = lib.mkOption {
           type = lib.types.port;
@@ -24,7 +25,7 @@ toplevel@{ moduleWithSystem, ... }:
 
       config = lib.mkIf cfg.enable {
         topology.self.services.dumb = {
-          name = "Dumb";
+          inherit name;
           icon = toplevel.config.lib.flake.util.getAsset {
             file = "dumb.svg";
             type = "icons";

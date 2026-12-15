@@ -5,13 +5,14 @@ toplevel@{ moduleWithSystem, ... }:
     nixos@{ lib, ... }:
     let
       cfg = nixos.config.services.anonymousoverflow;
+      name = "Anonymousoverflow";
     in
     {
       options.services.anonymousoverflow = {
-        enable = lib.mkEnableOption "anonymousoverflow";
+        enable = lib.mkEnableOption name;
         package = lib.mkPackageOption config.packages "anonymousoverflow" { };
         host = lib.mkOption {
-          type = with lib.types; nullOr nonEmptyStr;
+          type = lib.types.nonEmptyStr;
           default = "[::1]";
           example = "0.0.0.0";
           description = "Where it should listen.";
@@ -47,7 +48,7 @@ toplevel@{ moduleWithSystem, ... }:
 
       config = lib.mkIf cfg.enable {
         topology.self.services.anonymousoverflow = {
-          name = "Anonymousoverflow";
+          inherit name;
           icon = toplevel.config.lib.flake.util.getAsset {
             file = "anonymousoverflow.svg";
             type = "icons";

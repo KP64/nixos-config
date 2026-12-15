@@ -8,10 +8,11 @@ toplevel: {
     }:
     let
       cfg = config.services.opengist;
+      name = "Opengist";
     in
     {
       options.services.opengist = {
-        enable = lib.mkEnableOption "Opengist";
+        enable = lib.mkEnableOption name;
 
         package = lib.mkPackageOption pkgs "opengist" { };
 
@@ -22,7 +23,12 @@ toplevel: {
         };
 
         environmentFile = lib.mkOption {
-          type = with lib.types; nullOr path;
+          type = lib.types.nullOr (
+            lib.types.pathWith {
+              inStore = false;
+              absolute = true;
+            }
+          );
           default = null;
           description = ''
             Environment Variables passed to the Service without
@@ -54,7 +60,7 @@ toplevel: {
 
       config = lib.mkIf cfg.enable {
         topology.self.services.opengist = {
-          name = "Opengist";
+          inherit name;
           icon = toplevel.config.lib.flake.util.getAsset {
             file = "opengist.svg";
             type = "icons";
