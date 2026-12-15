@@ -94,23 +94,16 @@ in
             };
           };
 
-        # TODO: Dev group/role for users?
-        services.udev.extraRules = builtins.readFile ./69-probe-rs.rules;
-
-        users = {
-          groups.plugdev = { };
-          users.${user} = {
-            hashedPasswordFile = config.sops.secrets."${user}_password".path;
-            openssh.authorizedKeys.keyFiles = lib.fileset.toList ./keys;
-            extraGroups = map (group: group.name) (
-              with config.users.groups;
-              [
-                input
-                video
-                plugdev
-              ]
-            );
-          };
+        users.users.${user} = {
+          hashedPasswordFile = config.sops.secrets."${user}_password".path;
+          openssh.authorizedKeys.keyFiles = lib.fileset.toList ./keys;
+          extraGroups = map (group: group.name) (
+            with config.users.groups;
+            [
+              input
+              video
+            ]
+          );
         };
       };
 
