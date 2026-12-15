@@ -9,7 +9,7 @@
     let
       secretTemplate = "uni-vpn";
     in
-    lib.optionalAttrs host.isDesktop {
+    lib.optionalAttrs (!host.isServer) {
       sops = {
         secrets =
           [

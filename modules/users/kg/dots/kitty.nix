@@ -7,7 +7,7 @@
       pkgs,
       ...
     }:
-    lib.optionalAttrs host.isGraphical {
+    lib.optionalAttrs (!host.isServer && host.isGraphical) {
       programs.kitty = {
         enable = true;
         font = {

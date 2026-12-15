@@ -10,6 +10,9 @@
         };
 
       isServer = true;
+      isConfigBuilder = false;
+      isGamingCapable = false;
+      isGraphical = false;
 
       # TODO: Add Cfg
       usbguardCfg = [ ];

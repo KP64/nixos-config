@@ -65,7 +65,7 @@ in
       ];
 
       provides.to-hosts.nixos = { config, ... }: {
-        programs = lib.optionalAttrs host.isDesktop {
+        programs = lib.optionalAttrs (!host.isServer) {
           ausweisapp = {
             enable = true;
             openFirewall = true;
@@ -120,13 +120,13 @@ in
             layout = "de";
             options = [ "caps:escape" ];
           };
-          language.base = lib.mkIf host.isDesktop "ru_RU.UTF-8";
+          language.base = lib.mkIf (!host.isServer) "ru_RU.UTF-8";
           packages =
             (with pkgs; [
               igrep
               systemctl-tui
             ])
-            ++ (lib.optionals host.isDesktop (
+            ++ (lib.optionals (!host.isServer) (
               with pkgs;
               [
                 bluetui
@@ -146,7 +146,7 @@ in
 
         programs = {
           bat.enable = true;
-          cava.enable = host.isDesktop;
+          cava.enable = !host.isServer;
           fastfetch.enable = true;
           ripgrep.enable = true;
           skim.enable = true;

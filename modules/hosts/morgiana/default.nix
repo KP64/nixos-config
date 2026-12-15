@@ -23,6 +23,9 @@ toplevel@{ den, inputs, ... }:
         };
 
       isServer = true;
+      isConfigBuilder = false;
+      isGamingCapable = false;
+      isGraphical = false;
 
       usbguardCfg = [
         {

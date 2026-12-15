@@ -1,11 +1,10 @@
 { den, ... }: {
   den = {
     hosts.aladdin = {
+      isServer = false;
+      isConfigBuilder = true;
       isGamingCapable = true;
       isGraphical = true;
-      isConfigBuilder = true;
-      isServer = false;
-      isUsedInteractively = true;
 
       settings.yubikey.lockOnRemoval = false;
     };

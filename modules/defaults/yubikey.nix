@@ -84,7 +84,7 @@
                     |> lib.unique
                     |> lib.concatLines;
                 in
-                lib.mkIf host.settings.yubikey.lockOnRemoval rules;
+                lib.optionalString host.settings.yubikey.lockOnRemoval rules;
             };
           })
         ];

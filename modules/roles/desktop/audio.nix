@@ -13,7 +13,7 @@
       };
       nixos =
         { host, lib, ... }:
-        lib.optionalAttrs host.isDesktop {
+        lib.optionalAttrs (!host.isServer) {
           # NOTE: Imports as little as possible
           #       The default module makes use of
           #       unnecessary options and overlays

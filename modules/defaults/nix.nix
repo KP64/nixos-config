@@ -43,8 +43,8 @@ in
       {
         inherit nixpkgs;
         nix = {
-          daemonCPUSchedPolicy = if host.isUsedInteractively then "idle" else "batch";
-          daemonIOSchedClass = lib.mkIf host.isUsedInteractively "idle";
+          daemonCPUSchedPolicy = if (!host.isServer) then "idle" else "batch";
+          daemonIOSchedClass = lib.mkIf (!host.isServer) "idle";
           package = pkgs.nixVersions.latest;
           settings = commonSettings // {
             allowed-users = [ ];
@@ -57,6 +57,7 @@ in
     homeManager =
       {
         nixosConfig ? null,
+        host,
         config,
         lib,
         pkgs,
@@ -86,15 +87,14 @@ in
               };
             };
           })
-          {
-            nix.assumeXdg = nixosConfig != null && commonSettings.use-xdg-base-directories;
-
+          (lib.mkIf (!host.isServer) {
             programs = {
               nix-index-database.comma.enable = true;
               direnv = {
                 enable = true;
                 silent = true;
               };
+
               nh = {
                 enable = true;
                 clean = {
@@ -109,7 +109,7 @@ in
                 flake = "${config.home.homeDirectory}/nixos-config";
               };
             };
-          }
+          })
         ];
       };
   };

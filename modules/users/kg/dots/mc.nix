@@ -11,7 +11,7 @@
       inputs',
       ...
     }:
-    lib.optionalAttrs host.isGamingCapable {
+    lib.optionalAttrs (!host.isServer && host.isGraphical && host.isGamingCapable) {
       programs.prismlauncher.enable = true;
       home.packages = [ inputs'.bedrock-on-linux.packages.default ];
     };

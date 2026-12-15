@@ -31,7 +31,7 @@
       let
         nushell = lib.getExe pkgs.nushell;
       in
-      lib.optionalAttrs (host.isUsedInteractively && !host.isServer) {
+      lib.optionalAttrs (!host.isServer) {
         programs = {
           mcp = {
             enable = true;

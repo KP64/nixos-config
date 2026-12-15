@@ -5,6 +5,5 @@
     isGamingCapable = false;
     isGraphical = true;
     isServer = false;
-    isUsedInteractively = true;
   };
 }

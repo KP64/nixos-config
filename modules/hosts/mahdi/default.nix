@@ -1,9 +1,10 @@
 {
   den = {
     hosts.mahdi = {
-
       isServer = true;
       isConfigBuilder = true;
+      isGamingCapable = false;
+      isGraphical = false;
 
       usbguardCfg = [
         {

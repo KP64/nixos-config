@@ -1,7 +1,7 @@
 {
   den.default.nixos = { host, ... }: {
     console = {
-      enable = host.isUsedInteractively;
+      enable = !host.isServer;
       useXkbConfig = true;
     };
   };
