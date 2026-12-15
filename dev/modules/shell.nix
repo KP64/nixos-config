@@ -37,6 +37,7 @@
             rumdl
 
             deadnix
+            statix
             checkbashisms
 
             nix-init
