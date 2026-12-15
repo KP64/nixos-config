@@ -1,15 +1,12 @@
 {
-  # TODO: Remove this when done with Project.
   den.aspects.kg.provides.to-hosts.nixos =
     {
       host,
       config,
       lib,
-      pkgs,
       ...
     }:
     let
-      passPath = "/run/openvpn-uni/pass";
       secretTemplate = "uni-vpn";
     in
     lib.optionalAttrs host.isDesktop {
@@ -20,6 +17,7 @@
             "ca"
             "cert"
             "key"
+            "pass"
           ]
           |> map (s: {
             "uni-vpn/${s}".sopsFile = ./secrets.yaml;
@@ -56,27 +54,16 @@
         '';
       };
 
-      systemd = {
-        network.networks."50-vpn" = {
-          matchConfig.Name = "tun*";
-          linkConfig.Unmanaged = true;
-        };
-        services.openvpn-uni.serviceConfig = {
-          RuntimeDirectory = "openvpn-uni";
-          RuntimeDirectoryMode = "0700";
-          ExecStartPre = [
-            "${pkgs.writers.writeNu "openvpn-uni-askpass" # nu
-              ''${lib.getExe' pkgs.systemdMinimal "systemd-ask-password"} "VPN Key-Passwort:" | save -f ${passPath}''
-            }"
-          ];
-        };
+      systemd.network.networks."50-vpn" = {
+        matchConfig.Name = "tun*";
+        linkConfig.Unmanaged = true;
       };
 
       services.openvpn.servers.uni = {
         autoStart = false;
         config = ''
           config ${config.sops.templates.${secretTemplate}.path}
-          askpass ${passPath}
+          askpass ${config.sops.secrets."uni-vpn/pass".path}
 
           # Ignore all pushed routes and DNS options; keep only the tunnel IP
           route-nopull
