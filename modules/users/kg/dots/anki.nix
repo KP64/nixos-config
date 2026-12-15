@@ -10,7 +10,7 @@
       usernameSecret = "anki/username";
       syncKeySecret = "anki/sync_key";
     in
-    lib.optionalAttrs host.isGraphical {
+    lib.optionalAttrs (!host.isServer && host.isGraphical) {
       sops.secrets = {
         ${usernameSecret} = { };
         ${syncKeySecret} = { };
