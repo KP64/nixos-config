@@ -10,8 +10,6 @@
         style = "auto";
         update_check = false;
         enter_accept = true;
-        # TODO: Re-Add
-        # sync_address = "https://atuin.srvd.space";
       };
     };
   };

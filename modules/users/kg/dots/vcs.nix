@@ -8,6 +8,7 @@
       };
       sshDir = "${config.home.homeDirectory}/.ssh";
       allowedSignersFile = "${sshDir}/allowed_signers";
+      # TODO: Change to PQ key
       signingKey = "${sshDir}/id_ed25519.pub";
     in
     {

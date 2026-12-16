@@ -1,4 +1,5 @@
 {
+  # TODO: Figure out btrfs on pis to use impermanence!
   den.aspects.fs._.rpi._.ext4.nixos.disko.devices.disk.main = {
     type = "disk";
     device = "/dev/mmcblk0";

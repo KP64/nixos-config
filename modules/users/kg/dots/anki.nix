@@ -33,8 +33,6 @@
             {
               autoSync = true;
               syncMedia = true;
-              # TODO: Re-Add
-              # url = "https://anki.srvd.space";
               usernameFile = secrets.${usernameSecret}.path;
               keyFile = secrets.${syncKeySecret}.path;
             };
