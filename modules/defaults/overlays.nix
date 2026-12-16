@@ -1,6 +1,6 @@
 { den, ... }: {
   den = {
-    quirks.nixpkgs-overlays.description = "nixpkgs overlays collected from aspects";
+    attributes.nixpkgs-overlays.description = "nixpkgs overlays collected from aspects";
 
     policies.project-user-overlays =
       _:

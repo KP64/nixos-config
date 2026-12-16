@@ -2,6 +2,7 @@
   den.aspects.kg.homeManager = { config, ... }: {
     programs.nh = {
       enable = true;
+      flake = "${config.home.homeDirectory}/nixos-config";
       clean = {
         enable = true;
         extraArgs = [
@@ -11,7 +12,6 @@
           "4d"
         ];
       };
-      flake = "${config.home.homeDirectory}/nixos-config";
     };
   };
 }

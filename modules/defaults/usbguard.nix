@@ -12,7 +12,7 @@ let
 in
 {
   den = {
-    quirks.adminYubikeyUSBGuardRules.description = "USBGuard rules generated from user admin's YubiKeys";
+    attributes.adminYubikeyUSBGuardRules.description = "USBGuard rules generated from user admin's YubiKeys";
 
     policies.map-yubis-to-usbguard =
       { host, ... }:

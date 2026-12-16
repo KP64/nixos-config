@@ -1,6 +1,6 @@
 { den, ... }: {
   den = {
-    quirks = {
+    attributes = {
       yubikeys.description = "User's yubikeys";
       u2fmappings.description = "User U2F Mappings";
     };
