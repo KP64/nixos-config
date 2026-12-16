@@ -27,7 +27,6 @@ toplevel@{ inputs, lib, ... }:
         { config, pkgs, ... }:
         let
           inherit (toplevel.config.lib.flake.util) getAsset toFlattenedByDots;
-          # inherit (toplevel.config.flake.nixosConfigurations) morgiana;
           inherit (config.lib.firefox) hideEngines;
         in
         {
@@ -41,7 +40,7 @@ toplevel@{ inputs, lib, ... }:
                   trr.mode = 5; # Off by choice -> Uses system DNS resolver
                   proxy.type = 0; # Disable proxy
                 };
-                # media.peerconnection.enabled = false; # Disable WebRTC -> prevents DNS leakage
+                media.peerconnection.enabled = false; # Disable WebRTC -> prevents DNS leakage
                 extensions.autoDisableScopes = 0;
                 dom.security.https_only_mode = true;
                 # TODO: Reenable
@@ -166,24 +165,24 @@ toplevel@{ inputs, lib, ... }:
                     "google"
                   ]
                   // {
-                    SearXNG = {
-                      # TODO: Reenable
-                      # urls = [
-                      #   {
-                      #     template = "${morgiana.config.services.searx.settings.server.base_url}/search";
-                      #     params = [
-                      #       (mkParam "q" "{searchTerms}")
-                      #       (mkParam "language" "all")
-                      #     ];
-                      #   }
-                      # ];
-                      icon = getAsset {
-                        file = "searxng.svg";
-                        type = "icons";
-                        sha256 = "sha256-jvs5VUCKZWwkZPRksU7GWc+g+vNSagNX0CRnyaHSng4=";
-                      };
-                      definedAliases = [ "@sx" ];
-                    };
+                    # TODO: Reenable
+                    # SearXNG = {
+                    #   urls = [
+                    #     {
+                    #       template = "${morgiana.config.services.searx.settings.server.base_url}/search";
+                    #       params = [
+                    #         (mkParam "q" "{searchTerms}")
+                    #         (mkParam "language" "all")
+                    #       ];
+                    #     }
+                    #   # ];
+                    #   icon = getAsset {
+                    #     file = "searxng.svg";
+                    #     type = "icons";
+                    #     sha256 = "sha256-jvs5VUCKZWwkZPRksU7GWc+g+vNSagNX0CRnyaHSng4=";
+                    #   };
+                    #   definedAliases = [ "@sx" ];
+                    # };
                     "Home Manager" = {
                       urls = [
                         {
@@ -454,7 +453,7 @@ toplevel@{ inputs, lib, ... }:
                       "https://*.reddit.com/r/uBlockOrigin/*"
                     ];
                   };
-                  # Indie Wiki Buddy... WTF...
+                  # Indie Wiki
                   "{cb31ec5d-c49a-4e5a-b240-16c767444f62}".permissions = [
                     "storage"
                     "webRequest"
