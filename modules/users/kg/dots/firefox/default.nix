@@ -164,7 +164,6 @@ toplevel@{ inputs, lib, ... }:
                     "bing"
                     "ecosia"
                     "google"
-                    "wikipedia"
                   ]
                   // {
                     SearXNG = {
