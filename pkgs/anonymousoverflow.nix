@@ -30,7 +30,7 @@ buildGoModule (finalAttrs: {
     description = "View StackOverflow in privacy and without the clutter";
     homepage = "https://github.com/httpjamesm/AnonymousOverflow";
     license = lib.licenses.mpl20;
-    maintainers = with lib.maintainers; [ KP64 ];
+    maintainers = [ lib.maintainers.KP64 ];
     mainProgram = "anonymousoverflow";
   };
 })

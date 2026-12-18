@@ -69,6 +69,6 @@ buildGoModule (finalAttrs: {
     license = lib.licenses.mit;
     mainProgram = "dumb";
     platforms = lib.platforms.linux;
-    maintainers = with lib.maintainers; [ KP64 ];
+    maintainers = [ lib.maintainers.KP64 ];
   };
 })

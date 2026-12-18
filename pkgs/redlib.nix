@@ -71,7 +71,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "Private front-end for Reddit";
     homepage = "https://github.com/redlib-org/redlib";
     license = lib.licenses.agpl3Only;
-    maintainers = with lib.maintainers; [ KP64 ];
+    maintainers = [ lib.maintainers.KP64 ];
     mainProgram = "redlib";
   };
 })

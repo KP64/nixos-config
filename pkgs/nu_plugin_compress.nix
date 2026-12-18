@@ -29,7 +29,7 @@ rustPlatform.buildRustPackage (_: {
     description = "A nushell plugin for compression and decompression, supporting zstd, gzip, bzip2, and xz";
     homepage = "https://github.com/yybit/nu_plugin_compress";
     license = lib.licenses.asl20;
-    maintainers = with lib.maintainers; [ KP64 ];
+    maintainers = [ lib.maintainers.KP64 ];
     mainProgram = "nu_plugin_compress";
   };
 })
