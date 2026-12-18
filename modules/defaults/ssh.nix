@@ -33,12 +33,20 @@
       };
     };
 
-    homeManager = {
-      programs.ssh = {
-        enable = true;
-        enableDefaultConfig = false;
+    homeManager =
+      {
+        nixosConfig ? null,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        programs.ssh = {
+          enable = true;
+          package = lib.mkIf (nixosConfig == null) pkgs.openssh;
+          enableDefaultConfig = false;
+        };
+        services.ssh-agent.enable = true;
       };
-      services.ssh-agent.enable = true;
-    };
   };
 }
