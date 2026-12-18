@@ -177,8 +177,6 @@ toplevel: {
                       };
                     }
                   ];
-                spawn-at-startup = lib.optional config.programs.noctalia.enable "noctalia";
-
                 binds =
                   let
                     brightnessctl = lib.getExe pkgs.brightnessctl;
