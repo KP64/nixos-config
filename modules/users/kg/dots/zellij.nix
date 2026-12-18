@@ -12,6 +12,7 @@
         default_shell = lib.mkIf config.programs.nushell.enable "nu";
         show_startup_tips = false;
         show_release_notes = false;
+        on_quit = "ask_detach";
         ui.pane_frames.rounded_corners = true;
       };
     };
