@@ -119,15 +119,20 @@ in
               igrep
               systemctl-tui
             ])
+            ++ (lib.optionals (!host.isServer && host.isGraphical) (
+              with pkgs;
+              [
+                kicad
+                signal-desktop
+                yubioath-flutter
+              ]
+            ))
             ++ (lib.optionals (!host.isServer) (
               with pkgs;
               [
                 bluetui
                 caligula
-                kicad
                 kubernix
-                signal-desktop
-                yubioath-flutter
               ]
             ));
         };
