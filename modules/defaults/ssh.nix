@@ -2,6 +2,10 @@
   # NOTE: Just enable SSH everywhere as even non-servers should
   #       be accessible any time for various reasons
   den.default = {
+    user = { lib, user, ... }: {
+      openssh.authorizedKeys.keyFiles = lib.fileset.toList ../users/${user.name}/keys;
+    };
+
     nixos = { pkgs, ... }: {
       # TODO: Add crowdsec with SSH trap for Servers and "mobile" devices.
       services.openssh = {

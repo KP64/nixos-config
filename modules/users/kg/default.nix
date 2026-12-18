@@ -96,7 +96,6 @@ in
 
         users.users.${user} = {
           hashedPasswordFile = config.sops.secrets."${user}_password".path;
-          openssh.authorizedKeys.keyFiles = lib.fileset.toList ./keys;
           extraGroups = map (group: group.name) (
             with config.users.groups;
             [
