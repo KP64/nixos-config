@@ -1,25 +1,60 @@
 { den, ... }: {
   den = {
-    attributes = {
-      yubikeys.description = "User's yubikeys";
-      u2fmappings.description = "User U2F Mappings";
+    schema.user = { lib, ... }: {
+      options.yubikeys = lib.mkOption {
+        default = [ ];
+        type =
+          let
+            inherit (lib) types;
+          in
+          types.listOf (
+            types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = types.nonEmptyStr;
+                  description = "The name produced by usbguard.";
+                  example = "YubiKey OTP+FIDO+CCID";
+                };
+                hash = lib.mkOption {
+                  type = types.strMatching ".{44}";
+                  description = "Hash produced by usbguard.";
+                  example = "2msOvGX5iCToX2LqCqPIO9H6KxlnnkuQgfKCOZkGzNg=";
+                };
+                vendorID = lib.mkOption {
+                  type = types.strMatching ".{4}";
+                  description = "Vendor ID. Typically 1050 for yubico.";
+                  example = "1050";
+                };
+                modelID = lib.mkOption {
+                  type = types.strMatching ".{4}";
+                  description = "Yubikey model ID.";
+                  example = "0407";
+                };
+                mapping = lib.mkOption {
+                  type = types.strMatching ":.{193}";
+                  description = "The mapping gotten from pam2ufcfg including the prefix \":\".";
+                  example = ":RZgKw7D6wIsCJxDZi0Nzhq06+lq+/WxbtxSziVpwsUHlePCvvoivUqXMB2QHGVmxvPFzUSxOinNakd5Bxa/I2w==,y5bw+xpm49Fb012rbCO6k9hlzcsLvzA0FKjqX68dxizYIHFw/gJavZnT9SPA5jauuyPsOEE2iMYeZ9KiQe6L4g==,es256,+presence";
+                };
+                ageplugin = lib.mkOption {
+                  default = null;
+                  type = types.nullOr (types.strMatching "AGE-PLUGIN-YUBIKEY-.{75}");
+                  description = "The AGE-PLUGIN-YUBIKEY-* string from the age-plugin-yubikey --identity command.";
+                  example = "AGE-PLUGIN-YUBIKEY-12HU2SQV9QTMNDFTLMMRL67V8JWDYQG4HDFAVP28JDJZZ766PTUKQU4L2Q9AYC476ZNSQQW7E4S";
+                };
+                interfaces = lib.mkOption {
+                  type = types.listOf (types.strMatching ".{2}:.{2}:.{2}");
+                  description = "Interfaces the yubikey uses.";
+                  example = [
+                    "03:01:01"
+                    "03:00:00"
+                    "0b:00:00"
+                  ];
+                };
+              };
+            }
+          );
+      };
     };
-
-    policies.map-yubis-to-u2f =
-      { host, ... }:
-      let
-        currentHost = host.name;
-        inherit (den.lib.policy) pipe;
-      in
-      [
-        (pipe.from "yubikeys" [
-          (pipe.collectAll ({ user, host, ... }: host.name == currentHost && user != null))
-          pipe.withProvenance
-          (pipe.as "u2fmappings")
-        ])
-      ];
-
-    schema.host.includes = [ den.policies.map-yubis-to-u2f ];
 
     default.includes = [ den.aspects.yubikey ];
     aspects.yubikey = { lib, ... }: {
@@ -30,20 +65,32 @@
         description = "Whether to lock the session on yubikey removal";
       };
 
+      homeManager =
+        { config, user, ... }:
+        let
+          ageKeys = user.yubikeys |> map (yubi: yubi.ageplugin) |> builtins.filter (key: key != null);
+        in
+        lib.mkIf (ageKeys != [ ]) {
+          sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
+          xdg.configFile."sops/age/keys.txt" = {
+            force = true;
+            text = lib.concatLines ageKeys;
+          };
+        };
+
       nixos =
         {
           host,
           config,
           pkgs,
-          u2fmappings,
           ...
         }:
         let
-          grouped = lib.groupBy (entry: entry.source.user.name) u2fmappings;
+          usersWithKeys = host.users |> lib.attrValues |> builtins.filter (user: user.yubikeys != [ ]);
 
-          mappings = lib.mapAttrsToList (
-            username: entries: username + lib.concatMapStrings (entry: entry.value.mapping) entries
-          ) grouped;
+          mappings = map (
+            user: user.name + lib.concatMapStrings (yubi: yubi.mapping) user.yubikeys
+          ) usersWithKeys;
         in
         lib.mkMerge [
           {
@@ -64,28 +111,26 @@
           }
           (lib.mkIf config.security.pam.u2f.enable {
             programs.yubikey-manager.enable = true;
-            services = {
-              yubikey-agent.enable = true;
-              # Taken from: https://wiki.nixos.org/wiki/Yubikey#Locking_the_screen_when_a_Yubikey_is_unplugged
-              udev.extraRules =
-                let
-                  mkRule = { modelID, vendorID }: ''
-                    ACTION=="remove",\
-                     ENV{ID_BUS}=="usb",\
-                     ENV{ID_MODEL_ID}=="${modelID}",\
-                     ENV{ID_VENDOR_ID}=="${vendorID}",\
-                     ENV{ID_VENDOR}=="Yubico",\
-                     RUN+="${lib.getExe' pkgs.systemd "loginctl"} lock-sessions"
-                  '';
+            # Taken from: https://wiki.nixos.org/wiki/Yubikey#Locking_the_screen_when_a_Yubikey_is_unplugged
+            services.udev.extraRules =
+              let
+                mkRule = { modelID, vendorID }: ''
+                  ACTION=="remove",\
+                   ENV{ID_BUS}=="usb",\
+                   ENV{ID_MODEL_ID}=="${modelID}",\
+                   ENV{ID_VENDOR_ID}=="${vendorID}",\
+                   ENV{ID_VENDOR}=="Yubico",\
+                   RUN+="${lib.getExe' pkgs.systemd "loginctl"} lock-sessions"
+                '';
 
-                  rules =
-                    u2fmappings
-                    |> map (m: mkRule { inherit (m.value) modelID vendorID; })
-                    |> lib.unique
-                    |> lib.concatLines;
-                in
-                lib.optionalString host.settings.yubikey.lockOnRemoval rules;
-            };
+                rules =
+                  usersWithKeys
+                  |> lib.concatMap (user: user.yubikeys)
+                  |> map (yubi: mkRule { inherit (yubi) modelID vendorID; })
+                  |> lib.unique
+                  |> lib.concatLines;
+              in
+              lib.optionalString host.settings.yubikey.lockOnRemoval rules;
           })
         ];
     };

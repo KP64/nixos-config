@@ -21,8 +21,8 @@ Don't believe me? Look at the ["License"](UNLICENSE) :D
 |                   Name                   |                     CPU                     |     Arch      |
 | :--------------------------------------: | :-----------------------------------------: | :-----------: |
 |     [aladdin](modules/hosts/aladdin)     |   AMD Ryzen 7 2700X Eight-Core Processor    | x86_64-linux  |
+|    [dunyazad](modules/hosts/dunyazad)    |                 ARM Limited                 | aarch64-linux |
 |       [mahdi](modules/hosts/mahdi)       | 2xIntel(R) Xeon(R) CPU E5-2698 v3 @ 2.30GHz | x86_64-linux  |
-|    [morgiana](modules/hosts/morgiana)    |                 ARM Limited                 | aarch64-linux |
 | [sheherazade](modules/hosts/sheherazade) |                 ARM Limited                 | aarch64-linux |
 |       [zarqa](modules/hosts/zarqa)       |                 ARM Limited                 | aarch64-linux |
 

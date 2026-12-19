@@ -13,6 +13,7 @@
       isConfigBuilder = false;
       isGamingCapable = false;
       isGraphical = false;
+      ipv6Token = "201";
 
       # TODO: Add Cfg
       usbguardCfg = [ ];

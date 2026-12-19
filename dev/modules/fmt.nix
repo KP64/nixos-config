@@ -117,12 +117,15 @@ toplevel@{ inputs, ... }:
             isolated = true;
             configFile = toString (
               tomlFormat.generate "typos" {
-                default.extend-words = lib.flip lib.genAttrs (w: w) [
-                  "enew"
-                  "facter"
-                  "noice"
-                ];
                 files.extend-exclude = facterFiles;
+                default = {
+                  extend-words = lib.flip lib.genAttrs (w: w) [
+                    "enew"
+                    "facter"
+                    "noice"
+                  ];
+                  extend-ignore-identifiers-re = [ "age*" ];
+                };
               }
             );
           };

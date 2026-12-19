@@ -44,7 +44,7 @@ toplevel@{ inputs, lib, ... }:
                 extensions.autoDisableScopes = 0;
                 dom.security.https_only_mode = true;
                 # TODO: Reenable
-                # identity.sync.tokenserver.uri = "${morgiana.config.services.firefox-syncserver.singleNode.url}/1.0/sync/1.5";
+                # identity.sync.tokenserver.uri = "${dunyazad.config.services.firefox-syncserver.singleNode.url}/1.0/sync/1.5";
                 general.autoScroll = true;
                 sidebar.verticalTabs = true;
                 browser = {
@@ -169,7 +169,7 @@ toplevel@{ inputs, lib, ... }:
                     # SearXNG = {
                     #   urls = [
                     #     {
-                    #       template = "${morgiana.config.services.searx.settings.server.base_url}/search";
+                    #       template = "${dunyazad.config.services.searx.settings.server.base_url}/search";
                     #       params = [
                     #         (mkParam "q" "{searchTerms}")
                     #         (mkParam "language" "all")

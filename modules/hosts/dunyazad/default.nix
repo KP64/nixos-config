@@ -13,7 +13,7 @@ toplevel@{ den, inputs, ... }:
   };
 
   den = {
-    hosts.aarch64-linux.morgiana = {
+    hosts.aarch64-linux.dunyazad = {
       instantiate =
         { modules, ... }:
         inputs.nixos-raspberrypi-no-console.lib.nixosSystem {
@@ -26,6 +26,7 @@ toplevel@{ den, inputs, ... }:
       isConfigBuilder = false;
       isGamingCapable = false;
       isGraphical = false;
+      ipv6Token = "212";
 
       usbguardCfg = [
         {
@@ -58,7 +59,7 @@ toplevel@{ den, inputs, ... }:
       ];
     };
 
-    aspects.morgiana = {
+    aspects.dunyazad = {
       includes = [ den.aspects.fs._.rpi._.ext4 ];
       nixos = {
         imports = [ inputs.nixos-raspberrypi-no-console.nixosModules.raspberry-pi-4.base ];

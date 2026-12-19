@@ -1,5 +1,5 @@
 toplevel: {
-  den.aspects.morgiana.nixos =
+  den.aspects.dunyazad.nixos =
     let
       inherit (toplevel.config.lib.flake.util) getAsset;
     in

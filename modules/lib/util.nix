@@ -46,18 +46,12 @@
       fn =
         path:
         let
-          relevantDirectories =
-            self
-            |> builtins.readDir
-            |> lib.filterAttrs (_: v: v == "directory")
-            |> builtins.attrNames;
+          root = "${self}/";
+          str = toString path;
         in
-        lib.throwIfNot (builtins.pathExists path) "The path ${toString path} does not exist" (
-          path
-          |> toString
-          |> builtins.match ".*((${builtins.concatStringsSep "|" relevantDirectories})/.*)"
-          |> builtins.head
-        );
+        lib.removePrefix root str
+        |> lib.throwIfNot (lib.hasPrefix root str) "The path ${str} is not inside the flake"
+        |> lib.throwIfNot (builtins.pathExists path) "The path ${str} does not exist";
       description = ''
         Returns the specified path relative to the root directory.
         If the path doesn't exist an error is thrown.

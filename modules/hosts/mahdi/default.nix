@@ -5,6 +5,7 @@
       isConfigBuilder = true;
       isGamingCapable = false;
       isGraphical = false;
+      ipv6Token = "220";
 
       usbguardCfg = [
         {

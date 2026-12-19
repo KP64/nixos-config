@@ -9,6 +9,37 @@ in
       classes = [ "homeManager" ];
 
       isAdmin = true;
+
+      yubikeys = [
+        # Type A
+        {
+          name = "YubiKey OTP+FIDO+CCID";
+          hash = "2msOvGX5iCToX2LqCqPIO9H6KxlnnkuQgfKCOZkGzNg=";
+          vendorID = "1050";
+          modelID = "0407";
+          mapping = ":RZgKw7D6wIsCJxDZi0Nzhq06+lq+/WxbtxSziVpwsUHlePCvvoivUqXMB2QHGVmxvPFzUSxOinNakd5Bxa/I2w==,y5bw+xpm49Fb012rbCO6k9hlzcsLvzA0FKjqX68dxizYIHFw/gJavZnT9SPA5jauuyPsOEE2iMYeZ9KiQe6L4g==,es256,+presence";
+          ageplugin = "AGE-PLUGIN-YUBIKEY-12HU2SQV9QTMNDFTLMMRL67V8JWDYQG4HDFAVP28JDJZZ766PTUKQU4L2Q9AYC476ZNSQQW7E4S";
+          interfaces = [
+            "03:01:01"
+            "03:00:00"
+            "0b:00:00"
+          ];
+        }
+        # Type C
+        {
+          name = "YubiKey OTP+FIDO+CCID";
+          hash = "Q+A8QQReKclmBSaDIYja0w4Bx6ld2IU6wF7HFKdtJ3Q=";
+          vendorID = "1050";
+          modelID = "0407";
+          mapping = ":yVHdK9qjRwBI0ljQpJNdsDSlAKatmvMFiB5H5RaWjgebzGEiTEp5dDtOk2EqnxWB48uL0F1sQAXwd/mHO9Syyw==,6FxqcIXEjnh/KA6Bjy5BhrFl8jMnsLpJ+Ph0s1XhuyQ0FJXewL3l0b0EXQ7DudMsAy7Vy0pRatsG3+AdGmMnjw==,es256,+presence";
+          ageplugin = "AGE-PLUGIN-YUBIKEY-1UZUXKQVZQ27S6N503MQ6DRZ5ZM4FYUE3SDVRZLXNCYDGV7F0HT2Z7EE36Z4MR800YGES0SDUAV";
+          interfaces = [
+            "03:01:01"
+            "03:00:00"
+            "0b:00:00"
+          ];
+        }
+      ];
     };
 
     aspects.${user} = { host, ... }: {
@@ -36,36 +67,22 @@ in
           lutris
         ]);
 
-      yubikeys = [
-        # Type A
-        {
-          name = "YubiKey OTP+FIDO+CCID";
-          hash = "2msOvGX5iCToX2LqCqPIO9H6KxlnnkuQgfKCOZkGzNg=";
-          vendorID = "1050";
-          modelID = "0407";
-          mapping = ":RZgKw7D6wIsCJxDZi0Nzhq06+lq+/WxbtxSziVpwsUHlePCvvoivUqXMB2QHGVmxvPFzUSxOinNakd5Bxa/I2w==,y5bw+xpm49Fb012rbCO6k9hlzcsLvzA0FKjqX68dxizYIHFw/gJavZnT9SPA5jauuyPsOEE2iMYeZ9KiQe6L4g==,es256,+presence";
-          interfaces = [
-            "03:01:01"
-            "03:00:00"
-            "0b:00:00"
-          ];
-        }
-        # Type C
-        {
-          name = "YubiKey OTP+FIDO+CCID";
-          hash = "Q+A8QQReKclmBSaDIYja0w4Bx6ld2IU6wF7HFKdtJ3Q=";
-          vendorID = "1050";
-          modelID = "0407";
-          mapping = ":yVHdK9qjRwBI0ljQpJNdsDSlAKatmvMFiB5H5RaWjgebzGEiTEp5dDtOk2EqnxWB48uL0F1sQAXwd/mHO9Syyw==,6FxqcIXEjnh/KA6Bjy5BhrFl8jMnsLpJ+Ph0s1XhuyQ0FJXewL3l0b0EXQ7DudMsAy7Vy0pRatsG3+AdGmMnjw==,es256,+presence";
-          interfaces = [
-            "03:01:01"
-            "03:00:00"
-            "0b:00:00"
-          ];
-        }
-      ];
+      user = { config, user, ... }: {
+        openssh.authorizedKeys.keyFiles = [
+          ./keys/id_ed25519_sk_alibaba_servers.pub
+          ./keys/id_ed25519_sk_morgiana_servers.pub
+        ];
+        hashedPasswordFile = config.sops.secrets."${user.name}_password".path;
+        extraGroups = map (group: group.name) (
+          with config.users.groups;
+          [
+            input
+            video
+          ]
+        );
+      };
 
-      provides.to-hosts.nixos = { config, ... }: {
+      provides.to-hosts.nixos = {
         programs = lib.optionalAttrs (!host.isServer) {
           ausweisapp = {
             enable = true;
@@ -78,35 +95,14 @@ in
           thunar.enable = true;
         };
 
-        sops.secrets =
-          let
-            sopsFile = ./secrets.yaml;
-          in
-          {
-            "${user}_password" = {
-              neededForUsers = true;
-              key = "password";
-              inherit sopsFile;
-            };
-            "anki/${user}" = {
-              key = "anki/password";
-              inherit sopsFile;
-            };
-          };
-
-        users.users.${user} = {
-          hashedPasswordFile = config.sops.secrets."${user}_password".path;
-          extraGroups = map (group: group.name) (
-            with config.users.groups;
-            [
-              input
-              video
-            ]
-          );
+        sops.secrets."${user}_password" = {
+          neededForUsers = true;
+          key = "password";
+          sopsFile = ./secrets/system.yaml;
         };
       };
 
-      homeManager = { config, pkgs, ... }: {
+      homeManager = { pkgs, ... }: {
         home = {
           shellAliases.c = "clear";
           keyboard = {
@@ -137,10 +133,7 @@ in
             ));
         };
 
-        sops = {
-          age.sshKeyFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
-          defaultSopsFile = ./secrets.yaml;
-        };
+        sops.defaultSopsFile = ./secrets/user.yaml;
 
         programs = {
           bat.enable = true;
