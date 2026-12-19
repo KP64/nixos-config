@@ -7,6 +7,8 @@
       defaultEditor = true;
       vimdiffAlias = true;
 
+      nixpkgs.useGlobalPackages = true;
+
       imports = [ (inputs.import-tree ./_modules) ];
 
       colorschemes.catppuccin = {
