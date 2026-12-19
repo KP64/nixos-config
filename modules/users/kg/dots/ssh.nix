@@ -68,17 +68,26 @@
           # FIXME: this is some horrendous shit. Refactor this and the whole networking stuff.
           # TODO: Add more services
           settings =
-            den.hosts
-            |> builtins.attrValues
-            |> lib.concatMap builtins.attrValues
-            |> builtins.filter (host: host.isServer)
-            |> map (
-              host:
-              lib.nameValuePair host.name (
-                yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
+            (
+              den.hosts
+              |> builtins.attrValues
+              |> lib.concatMap builtins.attrValues
+              |> builtins.filter (host: host.isServer)
+              |> map (
+                host:
+                lib.nameValuePair host.name (
+                  yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
+                )
               )
+              |> lib.listToAttrs
             )
-            |> lib.listToAttrs;
+            // {
+              "github.com" = yubikeyOnly "github" // {
+                User = "git";
+              };
+              "gitlab.informatik.uni-bonn.de" = yubikeyOnly "gitlab";
+              "git.cs.uni-bonn.de" = yubikeyOnly "pggitlab";
+            };
         };
       }
     ];
