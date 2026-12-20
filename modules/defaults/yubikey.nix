@@ -43,7 +43,7 @@
                 };
                 mapping = lib.mkOption {
                   type = types.strMatching ":.{193}";
-                  description = "The mapping gotten from pam2ufcfg including the prefix \":\".";
+                  description = ''The mapping gotten from pam2ufcfg including the prefix ":".'';
                   example = ":RZgKw7D6wIsCJxDZi0Nzhq06+lq+/WxbtxSziVpwsUHlePCvvoivUqXMB2QHGVmxvPFzUSxOinNakd5Bxa/I2w==,y5bw+xpm49Fb012rbCO6k9hlzcsLvzA0FKjqX68dxizYIHFw/gJavZnT9SPA5jauuyPsOEE2iMYeZ9KiQe6L4g==,es256,+presence";
                 };
                 ageplugin = lib.mkOption {
