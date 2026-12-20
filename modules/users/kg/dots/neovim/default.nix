@@ -1,9 +1,9 @@
 { inputs, ... }: {
-  den.aspects.kg.homeManager = { config, ... }: {
+  den.aspects.kg.homeManager = { host, config, ... }: {
     imports = [ inputs.nixvim.homeModules.nixvim ];
 
     programs.nixvim = {
-      enable = true;
+      enable = !host.isServer;
       defaultEditor = true;
       vimdiffAlias = true;
 

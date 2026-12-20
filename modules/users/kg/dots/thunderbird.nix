@@ -12,7 +12,7 @@ toplevel: {
       inherit (config.home) username;
       inherit (toplevel.config.lib.flake.util) toFlattenedByDots;
     in
-    lib.optionalAttrs host.isGraphical {
+    lib.optionalAttrs (!host.isServer && host.isGraphical) {
       accounts.email.accounts.${username} = {
         primary = true;
         address = user.email;

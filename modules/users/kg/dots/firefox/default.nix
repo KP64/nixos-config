@@ -20,7 +20,7 @@ toplevel@{ inputs, lib, ... }:
 
   den.aspects.kg =
     { host, ... }:
-    lib.optionalAttrs host.isGraphical {
+    lib.optionalAttrs (!host.isServer && host.isGraphical) {
       nixpkgs-overlays = _: [ inputs.nur.overlays.default ];
 
       homeManager =

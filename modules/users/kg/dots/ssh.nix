@@ -6,6 +6,7 @@
   # TODO: this is some horrendous shit. Refactor this and the whole networking stuff.
   den.aspects.kg.homeManager =
     {
+      host,
       user,
       config,
       lib,
@@ -40,7 +41,7 @@
         |> lib.concatMap builtins.attrValues
         |> builtins.filter (host: host.isServer);
     in
-    {
+    lib.optionalAttrs (!host.isServer) {
       home.file =
         keys
         |> map (

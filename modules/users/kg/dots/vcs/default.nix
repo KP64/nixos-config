@@ -2,6 +2,7 @@
   # TODO: Allow standard ed25519 keys on Servers for Scripts, etc.
   den.aspects.kg.homeManager =
     {
+      host,
       user,
       config,
       lib,
@@ -56,7 +57,7 @@
           ''
       );
     in
-    {
+    lib.optionalAttrs (!host.isServer) {
       home.file.".ssh/allowed_signers".text =
         yubikeys
         |> map (
@@ -66,8 +67,6 @@
         |> lib.concatLines;
 
       programs = {
-        git-cliff.enable = true;
-        gitui.enable = true;
         git = {
           enable = true;
           lfs.enable = true;
@@ -86,7 +85,6 @@
           };
         };
 
-        jjui.enable = true;
         jujutsu = {
           enable = true;
           settings = {
