@@ -3,92 +3,93 @@
   # NOTE: Should something not work with decryption run:
   #         systemctl --user daemon-reload
   #         systemctl --user restart sops-nix
+  # TODO: this is some horrendous shit. Refactor this and the whole networking stuff.
   den.aspects.kg.homeManager =
-    { config, lib, ... }:
+    {
+      user,
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      primaryYubiKey = "alibaba";
-      fallbackYubiKey = "morgiana";
-
       sshDir = "${config.home.homeDirectory}/.ssh";
+      yubikeys = map (yk: yk.name) user.yubikeys;
+      keyName = { yubikey, service }: "id_ed25519_sk_${yubikey}_${service}";
+      keys = lib.cartesianProduct {
+        yubikey = yubikeys;
+        service = [
+          "servers"
+          "signing"
+        ]
+        ++ builtins.attrNames config.forges;
+      };
 
       # Settings for hosts that must only accept your YubiKeys
-      yubikeyOnly = keyService: {
-        IdentityFile = map (sshKey: "${sshDir}/${sshKey}") [
-          "id_ed25519_sk_${primaryYubiKey}_${keyService}"
-          "id_ed25519_sk_${fallbackYubiKey}_${keyService}"
-        ];
+      yubikeyOnly = service: {
+        IdentityFile = map (yubikey: "${sshDir}/${keyName { inherit yubikey service; }}") yubikeys;
         IdentitiesOnly = true;
         IdentityAgent = "none";
         PubkeyAcceptedAlgorithms = "sk-ssh-ed25519@openssh.com";
         PreferredAuthentications = "publickey";
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
-        ForwardAgent = false;
-
-        # StrictHostKeyChecking = "yes";
-        # UpdateHostKeys = "no";
-        # HostKeyAlgorithms = "ssh-ed25519";
       };
+
+      servers =
+        den.hosts
+        |> builtins.attrValues
+        |> lib.concatMap builtins.attrValues
+        |> builtins.filter (host: host.isServer);
     in
-    lib.mkMerge [
-      (
-        {
-          service =
-            ../keys
-            |> lib.fileset.toList
-            |> map (
-              key:
-              key
-              |> toString
-              |> (builtins.match ".+_([[:alpha:]]+).pub")
-              |> builtins.head
-            );
-          key = [
-            primaryYubiKey
-            fallbackYubiKey
-          ];
-        }
-        |> lib.mapCartesianProduct (
-          { service, key }:
-          let
-            name = "id_ed25519_sk_${key}_${service}";
-          in
-          {
-            home.file.".ssh/${name}.pub".source = ../keys/${name}.pub;
-            sops.secrets."ssh-stubs/${service}/${key}".path = "${sshDir}/${name}";
+    {
+      home.file =
+        keys
+        |> map (
+          key:
+          lib.nameValuePair ".ssh/${keyName key}.pub" {
+            force = true;
+            source = ../keys/${keyName key}.pub;
           }
         )
-        |> lib.foldl lib.recursiveUpdate { }
-      )
-      {
-        programs.ssh = {
-          enable = true;
-          enableDefaultConfig = false;
+        |> lib.listToAttrs;
 
-          # FIXME: this is some horrendous shit. Refactor this and the whole networking stuff.
-          # TODO: Add more services
-          settings =
-            (
-              den.hosts
-              |> builtins.attrValues
-              |> lib.concatMap builtins.attrValues
-              |> builtins.filter (host: host.isServer)
-              |> map (
-                host:
-                lib.nameValuePair host.name (
-                  yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
-                )
+      sops.secrets =
+        keys
+        |> map (
+          key:
+          lib.nameValuePair "ssh-stubs/${key.service}/${key.yubikey}" { path = "${sshDir}/${keyName key}"; }
+        )
+        |> lib.listToAttrs;
+
+      programs.ssh = {
+        enable = true;
+        enableDefaultConfig = false;
+        settings =
+          (
+            servers
+            |> map (
+              host:
+              lib.nameValuePair host.name (
+                yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
               )
-              |> lib.listToAttrs
             )
-            // {
-              "github.com" = yubikeyOnly "github" // {
+            |> lib.listToAttrs
+          )
+          // lib.mapAttrs' (
+            service: forge:
+            lib.nameValuePair forge.host (
+              yubikeyOnly service
+              // {
                 User = "git";
-              };
-              "gitlab.informatik.uni-bonn.de" = yubikeyOnly "gitlab";
-              "git.cs.uni-bonn.de" = yubikeyOnly "pggitlab";
-            };
-        };
-      }
-    ];
+                # Pin the forge's host key: ssh accepts no other.
+                HostKeyAlgorithms = builtins.head (lib.splitString " " forge.hostKey);
+                StrictHostKeyChecking = true;
+                GlobalKnownHostsFile = "/dev/null";
+                UserKnownHostsFile = toString (
+                  pkgs.writeText "known_hosts-${forge.host}" "${forge.host} ${forge.hostKey}\n"
+                );
+              }
+            )
+          ) config.forges;
+      };
+    };
 }

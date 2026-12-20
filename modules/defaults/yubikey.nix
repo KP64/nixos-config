@@ -12,13 +12,24 @@
               options = {
                 name = lib.mkOption {
                   type = types.nonEmptyStr;
-                  description = "The name produced by usbguard.";
-                  example = "YubiKey OTP+FIDO+CCID";
+                  description = "Your arbitrary friendly name for the yubikey";
+                  example = "Alibaba";
                 };
-                hash = lib.mkOption {
-                  type = types.strMatching ".{44}";
-                  description = "Hash produced by usbguard.";
-                  example = "2msOvGX5iCToX2LqCqPIO9H6KxlnnkuQgfKCOZkGzNg=";
+                usbguard = lib.mkOption {
+                  type = lib.types.submodule {
+                    options = {
+                      name = lib.mkOption {
+                        type = types.nonEmptyStr;
+                        description = "The name produced by usbguard.";
+                        example = "YubiKey OTP+FIDO+CCID";
+                      };
+                      hash = lib.mkOption {
+                        type = types.strMatching ".{44}";
+                        description = "Hash produced by usbguard.";
+                        example = "2msOvGX5iCToX2LqCqPIO9H6KxlnnkuQgfKCOZkGzNg=";
+                      };
+                    };
+                  };
                 };
                 vendorID = lib.mkOption {
                   type = types.strMatching ".{4}";
