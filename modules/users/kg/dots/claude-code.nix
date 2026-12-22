@@ -1,4 +1,9 @@
-{ den, inputs, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 {
   flake-file.inputs =
     builtins.mapAttrs
@@ -21,13 +26,12 @@
   den.aspects.kg = {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
+    persistHome = { config, ... }: {
+      directories = lib.optional config.programs.claude-code.enable config.programs.claude-code.configDir;
+    };
+
     homeManager =
-      {
-        host,
-        lib,
-        pkgs,
-        ...
-      }:
+      { host, pkgs, ... }:
       let
         nushell = lib.getExe pkgs.nushell;
       in

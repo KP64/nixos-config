@@ -87,7 +87,10 @@
           sops = {
             age = {
               # TODO: Change to PQ key
-              sshKeyFile = "/etc/ssh/ssh_host_ed25519_key";
+              sshKeyFile =
+                (lib.findFirst (
+                  key: key.type == "ed25519"
+                ) (throw "sops-nix needs an ed25519 SSH host key") config.services.openssh.hostKeys).path;
               plugins = lib.optionals anyUserHasYubikey (mkPlugins pkgs);
             };
             defaultSopsFile =

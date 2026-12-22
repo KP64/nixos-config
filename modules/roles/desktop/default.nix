@@ -3,6 +3,23 @@
     (
       { host, ... }:
       lib.optionalAttrs (!host.isServer && host.isGraphical) {
+        persistHome = { config, ... }: {
+          directories = lib.optionals config.xdg.userDirs.createDirectories (
+            with config.xdg.userDirs;
+            [
+              desktop
+              documents
+              download
+              music
+              pictures
+              projects
+              publicShare
+              templates
+              videos
+            ]
+          );
+        };
+
         nixos = { config, lib, ... }: {
           services.displayManager.sddm = {
             enable = true;

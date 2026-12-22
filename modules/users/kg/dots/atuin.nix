@@ -1,4 +1,10 @@
+{ lib, ... }:
 {
+  # Shell history and the sync encryption key exist only here.
+  den.aspects.kg.persistHome = { config, ... }: {
+    directories = lib.optional config.programs.atuin.enable "${config.xdg.dataHome}/atuin";
+  };
+
   den.aspects.kg.homeManager = {
     programs.atuin = {
       enable = true;

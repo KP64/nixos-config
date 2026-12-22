@@ -21,6 +21,10 @@ toplevel@{ inputs, lib, ... }:
   den.aspects.kg =
     { host, ... }:
     lib.optionalAttrs (!host.isServer && host.isGraphical) {
+      persistHome = { config, ... }: {
+        directories = lib.optional config.programs.firefox.enable config.programs.firefox.configPath;
+      };
+
       nixpkgs-overlays = _: [ inputs.nur.overlays.default ];
 
       homeManager =
@@ -43,8 +47,6 @@ toplevel@{ inputs, lib, ... }:
                 media.peerconnection.enabled = false; # Disable WebRTC -> prevents DNS leakage
                 extensions.autoDisableScopes = 0;
                 dom.security.https_only_mode = true;
-                # TODO: Reenable
-                # identity.sync.tokenserver.uri = "${dunyazad.config.services.firefox-syncserver.singleNode.url}/1.0/sync/1.5";
                 general.autoScroll = true;
                 sidebar.verticalTabs = true;
                 browser = {
@@ -165,24 +167,6 @@ toplevel@{ inputs, lib, ... }:
                     "google"
                   ]
                   // {
-                    # TODO: Reenable
-                    # SearXNG = {
-                    #   urls = [
-                    #     {
-                    #       template = "${dunyazad.config.services.searx.settings.server.base_url}/search";
-                    #       params = [
-                    #         (mkParam "q" "{searchTerms}")
-                    #         (mkParam "language" "all")
-                    #       ];
-                    #     }
-                    #   # ];
-                    #   icon = getAsset {
-                    #     file = "searxng.svg";
-                    #     type = "icons";
-                    #     sha256 = "sha256-jvs5VUCKZWwkZPRksU7GWc+g+vNSagNX0CRnyaHSng4=";
-                    #   };
-                    #   definedAliases = [ "@sx" ];
-                    # };
                     "Home Manager" = {
                       urls = [
                         {

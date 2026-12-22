@@ -122,7 +122,6 @@ in
               with pkgs;
               [
                 kicad
-                signal-desktop
                 yubioath-flutter
               ]
             ))

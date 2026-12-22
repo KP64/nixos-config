@@ -123,6 +123,15 @@
       repo = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    impermanence = {
+      type = "github";
+      owner = "nix-community";
+      repo = "impermanence";
+      inputs = {
+        home-manager.follows = "";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     import-tree = {
       type = "github";
       owner = "denful";

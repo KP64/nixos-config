@@ -1,11 +1,12 @@
+{ lib, ... }:
 {
+  # Reviews done since the last AnkiWeb sync exist only here.
+  den.aspects.kg.persistHome = { config, ... }: {
+    directories = lib.optional config.programs.anki.enable "${config.xdg.dataHome}/Anki2";
+  };
+
   den.aspects.kg.homeManager =
-    {
-      host,
-      config,
-      lib,
-      ...
-    }:
+    { host, config, ... }:
     let
       usernameSecret = "anki/username";
       syncKeySecret = "anki/sync_key";
