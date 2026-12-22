@@ -35,6 +35,8 @@
       home.packages = lib.optional user.isAdmin pkgs.sbctl;
     };
 
+    persist = { config, ... }: { directories = [ config.boot.lanzaboote.pkiBundle ]; };
+
     nixos = { host, config, ... }: {
       imports = [ inputs.lanzaboote.nixosModules.default ];
 
@@ -54,14 +56,13 @@
             enable = config.boot.lanzaboote.measuredBoot.pcrs != [ ];
             pcrs = host.settings.boot.secure.measuredPcrs;
             autoCryptenroll = {
-              # TODO: Enable this automatically on devices that use LUKS with TPM
+              # TODO: Enable this automatically on devices that use TPM as the LUKS disk unlocking mechanism
               #       See https://github.com/nix-community/disko/pull/1280
               # enable = true;
               autoReboot = true;
               # TODO: Make device a setting in the host aspect
               #        -> The device should then be used as the device in the disko config too
-              device =
-                config.boot.initrd.luks.devices.${config.disko.devices.disk.main.content.partitions.luks.content.name}.device;
+              device = config.boot.initrd.luks.devices.cryptroot.device;
             };
           };
           autoGenerateKeys.enable = true;

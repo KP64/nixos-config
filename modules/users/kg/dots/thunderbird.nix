@@ -1,4 +1,8 @@
 toplevel: {
+  den.aspects.kg.persistHome = { config, ... }: {
+    directories = toplevel.lib.optional config.programs.thunderbird.enable ".thunderbird";
+  };
+
   # TODO: Add email auth, encryption and signing
   den.aspects.kg.homeManager =
     {

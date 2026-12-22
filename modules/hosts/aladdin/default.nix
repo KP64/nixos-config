@@ -6,7 +6,10 @@
       isGamingCapable = true;
       isGraphical = true;
 
-      settings.yubikey.lockOnRemoval = false;
+      settings = {
+        yubikey.lockOnRemoval = false;
+        fs.btrfs.device = "/dev/disk/by-id/ata-WDC_WDS500G2B0B-00YS70_193513800266";
+      };
     };
 
     aspects.aladdin = {
@@ -15,6 +18,9 @@
         catppuccin
         nvidia
         tpm
+
+        impermanence
+        fs._.btrfs
       ];
 
       nixos.services.xserver.xkb.layout = "de";

@@ -23,6 +23,17 @@ in
           ])
         ];
 
+        # Login, installed games and saves without cloud sync.
+        persistHome =
+          {
+            osConfig ? null,
+            config,
+            ...
+          }:
+          {
+            directories = lib.optional (osConfig.programs.steam.enable or false) "${config.xdg.dataHome}/Steam";
+          };
+
         provides.to-hosts.nixos = { pkgs, ... }: {
           programs.steam = {
             enable = true;
@@ -38,6 +49,14 @@ in
       { host, ... }:
       lib.optionalAttrs (cond host) {
         includes = [ den.aspects.gaming ];
+
+        # Game configurations and the default install location, which has no option.
+        persistHome = { config, ... }: {
+          directories = lib.optionals config.programs.lutris.enable [
+            "${config.xdg.dataHome}/lutris"
+            "Games"
+          ];
+        };
 
         # https://github.com/lutris/docs/blob/master/HowToEsync.md
         # https://wiki.nixos.org/wiki/Lutris#Using_Esync

@@ -1,8 +1,7 @@
 {
-  den.aspects.kg.homeManager = { config, ... }: {
+  den.aspects.kg.homeManager = {
     programs.nh = {
       enable = true;
-      flake = "${config.home.homeDirectory}/nixos-config";
       clean = {
         enable = true;
         extraArgs = [
