@@ -45,14 +45,14 @@
                 } else {
                     cat | into binary
                 }
-                for key in (glob ~/.ssh/id_ed25519_sk_*_signing.pub) {
+                for key in (glob ${sshDir}/${keyFile "*" "signing"}) {
                     let attempt = $args | each { if ($in | str ends-with "_signing.pub") { $key } else { $in } }
                     try {
                         $data | ssh-keygen ...$attempt
                         return
                     }
                 }
-                error make "no YubiKey could sign"
+                error make --unspanned "no Yubikey could sign"
             }
           ''
       );
