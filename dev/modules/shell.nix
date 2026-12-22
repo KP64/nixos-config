@@ -40,6 +40,7 @@
             deadnix
             statix
             checkbashisms
+            shellcheck
 
             nix-init
             nix-melt
