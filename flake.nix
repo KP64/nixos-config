@@ -125,7 +125,7 @@
     };
     impermanence = {
       type = "github";
-      owner = "nix-community";
+      owner = "Pablito2020";
       repo = "impermanence";
       inputs = {
         home-manager.follows = "";

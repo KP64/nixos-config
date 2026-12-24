@@ -8,7 +8,7 @@
 
       settings = {
         yubikey.lockOnRemoval = false;
-        fs.btrfs.device = "/dev/disk/by-id/ata-WDC_WDS500G2B0B-00YS70_193513800266";
+        fs.btrfs-impermanent-fido.device = "/dev/disk/by-id/ata-WDC_WDS500G2B0B-00YS70_193513800266";
       };
     };
 
@@ -19,8 +19,7 @@
         nvidia
         tpm
 
-        impermanence
-        fs._.btrfs
+        fs._.btrfs-impermanent-fido
       ];
 
       nixos.services.xserver.xkb.layout = "de";
