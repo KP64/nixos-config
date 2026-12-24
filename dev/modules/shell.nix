@@ -32,6 +32,9 @@
             vscode-json-languageserver
             nixfmt-rs
 
+            sops
+            nixos-rebuild-ng
+
             mado
             markdownlint-cli
             markdownlint-cli2

@@ -1,34 +1,36 @@
 { den, ... }:
 {
-  den.aspects.fs._.btrfs = { lib, ... }: {
+  den.aspects.fs._.btrfs-impermanent-fido = { lib, ... }: {
     settings.device = lib.mkOption {
       type = lib.types.nonEmptyStr;
       description = "Disk for the main device.";
       example = "/dev/disk/by-id/ata-SAMSUNG_SSD_123";
     };
 
+    includes = [ den.aspects.impermanence ];
+
     nixos =
       {
         host,
+        config,
         pkgs,
         utils,
         ...
       }:
       let
         luksName = "cryptroot";
-        # Temporary key used only while installing. Wiped once both YubiKeys are enrolled.
+        # Temporary key used only while installing. Wiped once both Passkeys are enrolled.
         installKey = "/tmp/${luksName}.key";
-        impermanent = host.hasAspect den.aspects.impermanence;
         homeVol = "/home";
       in
       {
         services.btrfs.autoScrub.enable = true;
 
-        fileSystems.${homeVol}.neededForBoot = lib.mkIf impermanent true;
+        fileSystems.${homeVol}.neededForBoot = true;
 
         disko.devices.disk.main = {
           type = "disk";
-          inherit (host.settings.fs.btrfs) device;
+          inherit (host.settings.fs.btrfs-impermanent-fido) device;
           content = {
             type = "gpt";
             partitions = {
@@ -49,27 +51,19 @@
                   name = luksName;
                   passwordFile = installKey;
                   preCreateHook = ''
-                    if [[ ! -e ${installKey} ]]; then
-                      (
-                        umask 077
-                        openssl rand -hex 32 >"${installKey}"
-                      )
-                    fi
+                    # No trailing newline: disko strips it from the passphrase, systemd-cryptenroll would not.
+                    key=$(openssl rand -hex 32)
+                    install -m 600 /dev/null ${installKey}
+                    printf '%s' "''${key}" >${installKey}
                   '';
                   # Disko's enrollFido2 enrolls only one key and wipes the install key in the same step.
-                  # Enroll a main and a backup YubiKey instead. Slot 0 (the install key) is wiped
+                  # Enroll a main and a backup Passkey instead. Slot 0 (the install key) is wiped
                   # by the last enrollment only, so a failed enrollment never locks the disk.
                   postCreateHook = ''
-                    # Disko defines device; fail loudly if that ever changes.
-                    luks_device=''${device:?device must be set by disko}
-                    # Listed separately so a failing listing aborts instead of looking like "no fido2".
-                    slots=$(systemd-cryptenroll "''${luks_device}")
-                    if ! grep -qw fido2 <<< "''${slots}"; then
-                      read -rp "Plug in ONLY the main YubiKey, then press Enter."
-                      systemd-cryptenroll --fido2-device=auto --unlock-key-file=${installKey} "''${luks_device}"
-                      read -rp "Unplug it, plug in ONLY the backup YubiKey, then press Enter."
-                      systemd-cryptenroll --fido2-device=auto --unlock-key-file=${installKey} --wipe-slot=0 "''${luks_device}"
-                    fi
+                    read -rp "Plug in ONLY the main Passkey, then press Enter."
+                    systemd-cryptenroll --fido2-device=auto --unlock-key-file=${installKey} "''${device}"
+                    read -rp "Swap it for ONLY the backup Passkey, then press Enter."
+                    systemd-cryptenroll --fido2-device=auto --unlock-key-file=${installKey} --wipe-slot=0 "''${device}"
                   '';
                   settings = {
                     allowDiscards = true;
@@ -87,14 +81,12 @@
                             "noatime"
                           ];
                         })
-                        (
-                          {
-                            "/root" = "/";
-                            "/nix" = "/nix";
-                            ${homeVol} = homeVol;
-                          }
-                          // lib.optionalAttrs impermanent { "/persist" = host.settings.impermanence.path; }
-                        );
+                        {
+                          "/root" = "/";
+                          "/nix" = "/nix";
+                          ${homeVol} = homeVol;
+                          "/persist" = host.settings.impermanence.path;
+                        };
                   };
                 };
               };
@@ -102,79 +94,79 @@
           };
         };
 
-        boot.initrd.systemd.services.wipe-subvolumes =
+        boot.initrd.systemd =
           let
             luksDevice = "/dev/mapper/${luksName}";
           in
-          lib.mkIf impermanent {
-            description = "Archive the wiped btrfs subvolumes and create empty ones";
-            unitConfig.DefaultDependencies = false;
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = lib.getExe (
-                pkgs.writeShellApplication {
-                  name = "wipe-subvolumes";
-                  text =
-                    let
-                      # Archives per subvolume kept no matter how old.
-                      keepArchives = 5;
-                      tmpDir = "/btrfs_tmp";
-                      archiveDir = "${tmpDir}/old_roots";
-                    in
-                    # bash
-                    ''
-                      mkdir -p ${tmpDir}
-                      mount -o subvol=/ ${luksDevice} ${tmpDir}
-                      trap 'umount ${tmpDir}' EXIT
-
-                      # Bash builtins (EPOCHSECONDS, printf %()T) instead of forking date on the boot path.
-                      # Archive names are timestamps, so archives older than the cutoff sort before it.
-                      printf -v cutoff '%(%Y-%m-%d_%H:%M:%S)T' $(( EPOCHSECONDS - 30 * 24 * 60 * 60 ))
-                      shopt -s nullglob
-
-                      # Subvolumes replaced by empty ones on every boot.
-                      for subvol in root home; do
-                        current="${tmpDir}/''${subvol}"
-                        archives_of="${archiveDir}/''${subvol}"
-
-                        # Archive the last state instead of deleting it, so forgotten state can be recovered.
-                        if [[ -e ''${current} ]]; then
-                          mkdir -p "''${archives_of}"
-                          mtime=$(stat -c %Y "''${current}")
-                          printf -v target '%s/%(%Y-%m-%d_%H:%M:%S)T' "''${archives_of}" "''${mtime}"
-                          # Never mv onto an existing archive: that would nest the subvolume inside it.
-                          if [[ -e ''${target} ]]; then
-                            target="''${target}_''${EPOCHSECONDS}"
-                          fi
-                          mv "''${current}" "''${target}"
-                        fi
-
-                        # Create the new subvolume before cleanup, so a failed cleanup never blocks boot.
-                        btrfs subvolume create "''${current}"
-
-                        # Delete archives older than 30 days, but always keep the newest ${toString keepArchives}:
-                        # a wrong clock in the initrd must not delete every archive.
-                        # The glob sorts oldest first, so stop at the first archive inside the 30 days.
-                        archives=("''${archives_of}"/*)
-                        deletable=$(( ''${#archives[@]} - ${toString keepArchives} ))
-                        if (( deletable > 0 )); then
-                          for old in "''${archives[@]:0:deletable}"; do
-                            [[ ''${old##*/} < ''${cutoff} ]] || break
-                            btrfs subvolume delete --recursive "''${old}" || echo "Could not delete ''${old}" >&2
-                          done
-                        fi
-                      done
-                    '';
-                }
-              );
-            };
-            wantedBy = [ "initrd.target" ];
-            before = [ "sysroot.mount" ];
-            requires = [ "${utils.escapeSystemdPath luksDevice}.device" ];
-            after = [
-              "${utils.escapeSystemdPath luksDevice}.device"
-              "local-fs-pre.target"
+          {
+            # Stage 1 only holds store paths it knows of: a script service's are added, an ExecStart's are not.
+            # It follows ELF dependencies only, not a script's #! interpreter, so nushell is listed too.
+            storePaths = [
+              config.boot.initrd.systemd.services.wipe-subvolumes.serviceConfig.ExecStart
+              pkgs.nushell
             ];
+
+            services.wipe-subvolumes = {
+              description = "Archive the wiped btrfs subvolumes and create empty ones";
+              unitConfig.DefaultDependencies = false;
+              wantedBy = [ "initrd.target" ];
+              before = [ "sysroot.mount" ];
+              requires = [ "${utils.escapeSystemdPath luksDevice}.device" ];
+              after = [
+                "${utils.escapeSystemdPath luksDevice}.device"
+                "local-fs-pre.target"
+              ];
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart =
+                  pkgs.writers.writeNu "wipe-subvolumes" # nu
+                    ''
+                      # Archive root and home instead of deleting them, so forgotten state can be recovered,
+                      # and replace them with empty subvolumes.
+
+                      const top: path = "/btrfs_tmp"
+                      const device: path = "${luksDevice}"
+                      # Archives kept per subvolume, i.e. the state of the last boots.
+                      const keep = 10
+                      const subvolumes = [root home]
+
+                      # Move a subvolume into old_roots, named after its last change, and create an empty one.
+                      def rotate [name: path]: nothing -> nothing {
+                          let current = $top | path join $name
+                          let archives = $top | path join old_roots $name
+                          mkdir $archives
+                          if ($current | path exists) {
+                              let modified = ls --directory $current | first | get modified
+                              let target = $archives | path join ($modified | format date %Y-%m-%d_%H:%M:%S)
+                              # mv into an existing directory would nest the subvolume inside it.
+                              if ($target | path exists) {
+                                  error make {msg: $"($target) exists"}
+                              }
+                              mv $current $target
+                          }
+                          ^btrfs subvolume create $current
+                      }
+
+                      # Run in the initrd before / is mounted.
+                      def main []: nothing -> nothing {
+                          mkdir $top
+                          ^mount --options subvol=/ $device $top
+                          try {
+                              for name in $subvolumes { rotate $name }
+                              # Last, so a failed delete never keeps / or /home from being replaced.
+                              # Names are timestamps, so the oldest sort first.
+                              for name in $subvolumes {
+                                  for archive in (ls ($top | path join old_roots $name) | sort-by name | drop $keep) {
+                                      ^btrfs subvolume delete --recursive $archive.name
+                                  }
+                              }
+                          } finally {
+                              ^umount $top
+                          }
+                      }
+                    '';
+              };
+            };
           };
       };
   };

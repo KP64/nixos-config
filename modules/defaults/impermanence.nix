@@ -1,8 +1,9 @@
 { inputs, ... }:
 {
+  # TODO: Switch back to nix-community once both PRs (#333 & #334) are merged.
   flake-file.inputs.impermanence = {
     type = "github";
-    owner = "nix-community";
+    owner = "Pablito2020";
     repo = "impermanence";
     inputs = {
       nixpkgs.follows = "nixpkgs";
@@ -47,17 +48,22 @@
         directories = [ "/var/lib/systemd/timers" ];
       };
 
-      nixos = { host, persist, ... }: {
-        imports = [ inputs.impermanence.nixosModules.default ];
+      nixos =
+        { host, persist, ... }:
+        let
+          persistPath = host.settings.impermanence.path;
+        in
+        {
+          imports = [ inputs.impermanence.nixosModules.default ];
 
-        fileSystems.${host.settings.impermanence.path}.neededForBoot = true;
-        environment.persistence.${host.settings.impermanence.path} = {
-          hideMounts = true;
-        }
-        // lib.genAttrs [ "directories" "files" ] (
-          kind: lib.unique (lib.concatMap (entry: entry.${kind}) persist)
-        );
-      };
+          fileSystems.${persistPath}.neededForBoot = true;
+          environment.persistence.${persistPath} = {
+            hideMounts = true;
+          }
+          // lib.genAttrs [ "directories" "files" ] (
+            kind: lib.unique (lib.concatMap (entry: entry.${kind}) persist)
+          );
+        };
 
       provides.to-users.homeManager =
         {

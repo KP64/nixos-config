@@ -17,7 +17,6 @@
     in
     {
       nixos.home-manager = defaults // {
-        startAsUserService = true;
         useUserPackages = true;
         useGlobalPkgs = true;
       };

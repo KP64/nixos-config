@@ -14,15 +14,15 @@
           enable = true;
           hostKeys =
             let
-              sshDir = "${host.settings.impermanence.path}/etc/ssh";
+              persistentSSHDir = "${host.settings.impermanence.path}/etc/ssh";
             in
             lib.mkIf (host.hasAspect den.aspects.impermanence) [
               {
-                path = "${sshDir}/ssh_host_ed25519_key";
+                path = "${persistentSSHDir}/ssh_host_ed25519_key";
                 type = "ed25519";
               }
               {
-                path = "${sshDir}/ssh_host_mldsa44_ed25519_key";
+                path = "${persistentSSHDir}/ssh_host_mldsa44_ed25519_key";
                 type = "mldsa44-ed25519";
               }
             ];
