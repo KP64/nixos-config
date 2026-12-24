@@ -1,197 +1,199 @@
 {
-  den.aspects.kg.homeManager =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
-      programs.yazi = {
-        enable = true;
+  den.aspects.kg = { host, ... }: {
+    homeManager =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        programs.yazi = {
+          enable = !host.isServer;
 
-        extraPackages = with pkgs; [
-          exiftool
-          ouch
-          rich-cli
-        ];
+          extraPackages = with pkgs; [
+            exiftool
+            ouch
+            rich-cli
+          ];
 
-        plugins =
-          let
-            inherit (pkgs) yaziPlugins;
-          in
-          {
-            inherit (yaziPlugins)
-              chmod
-              mount
-              ouch
-              piper
-              rich-preview
-              smart-enter
-              smart-filter
-              toggle-pane
-              vcs-files
-              ;
-
-            full-border = {
-              package = yaziPlugins.full-border;
-              setup = true;
-            };
-            git = {
-              package = yaziPlugins.git;
-              setup = true;
-            };
-            relative-motions = {
-              package = yaziPlugins.relative-motions;
-              setup = true;
-              settings.show_numbers = "relative";
-            };
-            starship = {
-              package = yaziPlugins.starship;
-              setup = true;
-              settings.config_file = config.programs.starship.configPath;
-            };
-          };
-
-        initLua = ./init.lua;
-
-        keymap.mgr.prepend_keymap = [
-          {
-            on = "M";
-            run = "plugin mount";
-          }
-          {
-            on = [
-              "g"
-              "r"
-            ];
-            run = ''shell -- ya emit cd "$(git rev-parse --show-toplevel)"'';
-            desc = "cd to the current Git repo root";
-          }
-          {
-            on = [
-              "g"
-              "c"
-            ];
-            run = "plugin vcs-files";
-            desc = "Show Git file changes";
-          }
-          {
-            on = "F";
-            run = "plugin smart-filter";
-            desc = "Smart filter";
-          }
-          {
-            on = [
-              "c"
-              "m"
-            ];
-            run = "plugin chmod";
-            desc = "Chmod on selected files";
-          }
-          {
-            on = "C";
-            run = "plugin ouch";
-            desc = "Compress with ouch";
-          }
-          {
-            on = "l";
-            run = "plugin smart-enter";
-            desc = "Enter the child directory, or open the file";
-          }
-        ]
-        ++ (
-          {
-            pane = [
-              "preview"
-              "current"
-              "parent"
-            ];
-            mode = [
-              "min"
-              "max"
-            ];
-          }
-          |> lib.cartesianProduct
-          |> map (
-            { pane, mode }:
+          plugins =
             let
-              p =
-                {
-                  preview = "n";
-                  current = "c";
-                  parent = "p";
-                }
-                .${pane};
-              m = mode |> lib.stringToCharacters |> lib.last;
-              modeDesc = "(un)${lib.toSentenceCase mode}imize";
+              inherit (pkgs) yaziPlugins;
             in
             {
+              inherit (yaziPlugins)
+                chmod
+                mount
+                ouch
+                piper
+                rich-preview
+                smart-enter
+                smart-filter
+                toggle-pane
+                vcs-files
+                ;
+
+              full-border = {
+                package = yaziPlugins.full-border;
+                setup = true;
+              };
+              git = {
+                package = yaziPlugins.git;
+                setup = true;
+              };
+              relative-motions = {
+                package = yaziPlugins.relative-motions;
+                setup = true;
+                settings.show_numbers = "relative";
+              };
+              starship = {
+                package = yaziPlugins.starship;
+                setup = true;
+                settings.config_file = config.programs.starship.configPath;
+              };
+            };
+
+          initLua = ./init.lua;
+
+          keymap.mgr.prepend_keymap = [
+            {
+              on = "M";
+              run = "plugin mount";
+            }
+            {
               on = [
-                "T"
-                p
-                m
+                "g"
+                "r"
               ];
-              run = "plugin toggle-pane ${mode}-${pane}";
-              desc = "${modeDesc} ${pane}";
+              run = ''shell -- ya emit cd "$(git rev-parse --show-toplevel)"'';
+              desc = "cd to the current Git repo root";
             }
-          )
-        )
-        ++ (builtins.genList (
-          n:
-          let
-            steps = toString (n + 1);
-          in
-          {
-            on = steps;
-            run = "plugin relative-motions ${steps}";
-            desc = "Move in relative steps";
-          }
-        ) 9);
-
-        settings = {
-          plugin = {
-            prepend_previewers = [
+            {
+              on = [
+                "g"
+                "c"
+              ];
+              run = "plugin vcs-files";
+              desc = "Show Git file changes";
+            }
+            {
+              on = "F";
+              run = "plugin smart-filter";
+              desc = "Smart filter";
+            }
+            {
+              on = [
+                "c"
+                "m"
+              ];
+              run = "plugin chmod";
+              desc = "Chmod on selected files";
+            }
+            {
+              on = "C";
+              run = "plugin ouch";
+              desc = "Compress with ouch";
+            }
+            {
+              on = "l";
+              run = "plugin smart-enter";
+              desc = "Enter the child directory, or open the file";
+            }
+          ]
+          ++ (
+            {
+              pane = [
+                "preview"
+                "current"
+                "parent"
+              ];
+              mode = [
+                "min"
+                "max"
+              ];
+            }
+            |> lib.cartesianProduct
+            |> map (
+              { pane, mode }:
+              let
+                p =
+                  {
+                    preview = "n";
+                    current = "c";
+                    parent = "p";
+                  }
+                  .${pane};
+                m = mode |> lib.stringToCharacters |> lib.last;
+                modeDesc = "(un)${lib.toSentenceCase mode}imize";
+              in
               {
-                url = "*.{csv,md,rst,ipynb,json}";
-                run = "rich-preview";
-              }
-              {
-                mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
-                run = "ouch --show-file-icons";
-              }
-            ];
-            append_previewers = [
-              {
-                url = "*";
-                run = ''piper -- ${lib.getExe pkgs.hexyl} --border=none --terminal-width=$w "$1"'';
-              }
-            ];
-
-            prepend_fetchers =
-              map
-                (url: {
-                  inherit url;
-                  run = "git";
-                  group = "git";
-                })
-                [
-                  "*"
-                  "*/"
+                on = [
+                  "T"
+                  p
+                  m
                 ];
-          };
+                run = "plugin toggle-pane ${mode}-${pane}";
+                desc = "${modeDesc} ${pane}";
+              }
+            )
+          )
+          ++ (builtins.genList (
+            n:
+            let
+              steps = toString (n + 1);
+            in
+            {
+              on = steps;
+              run = "plugin relative-motions ${steps}";
+              desc = "Move in relative steps";
+            }
+          ) 9);
 
-          opener.extract = map (attrs: attrs // { desc = "Extract here with ouch"; }) [
-            {
-              run = ''ouch d -y "%*"'';
-              for = "windows";
-            }
-            {
-              run = ''ouch d -y "$@"'';
-              for = "unix";
-            }
-          ];
+          settings = {
+            plugin = {
+              prepend_previewers = [
+                {
+                  url = "*.{csv,md,rst,ipynb,json}";
+                  run = "rich-preview";
+                }
+                {
+                  mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
+                  run = "ouch --show-file-icons";
+                }
+              ];
+              append_previewers = [
+                {
+                  url = "*";
+                  run = ''piper -- ${lib.getExe pkgs.hexyl} --border=none --terminal-width=$w "$1"'';
+                }
+              ];
+
+              prepend_fetchers =
+                map
+                  (url: {
+                    inherit url;
+                    run = "git";
+                    group = "git";
+                  })
+                  [
+                    "*"
+                    "*/"
+                  ];
+            };
+
+            opener.extract = map (attrs: attrs // { desc = "Extract here with ouch"; }) [
+              {
+                run = ''ouch d -y "%*"'';
+                for = "windows";
+              }
+              {
+                run = ''ouch d -y "$@"'';
+                for = "unix";
+              }
+            ];
+          };
         };
       };
-    };
+  };
 }

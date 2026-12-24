@@ -1,7 +1,7 @@
 {
-  den.aspects.kg.homeManager = {
-    programs.zoxide = {
-      enable = true;
+  den.aspects.kg = { host, ... }: {
+    homeManager.programs.zoxide = {
+      enable = !host.isServer;
       options = [ "--cmd cd" ];
     };
   };

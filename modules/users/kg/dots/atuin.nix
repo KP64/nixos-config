@@ -1,12 +1,13 @@
 { lib, ... }:
 {
-  den.aspects.kg = {
+  den.aspects.kg = { host, ... }: {
     persistHome = { config, ... }: {
       # Shell history and the sync encryption key exist only here.
       directories = lib.optional config.programs.atuin.enable "${config.xdg.dataHome}/atuin";
     };
 
     homeManager.programs.atuin = {
+      enable = !host.isServer;
       forceOverwriteSettings = true;
       daemon.enable = true;
       settings = {

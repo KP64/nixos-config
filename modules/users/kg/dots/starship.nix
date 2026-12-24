@@ -1,7 +1,7 @@
 {
-  den.aspects.kg.homeManager = {
-    programs.starship = {
-      enable = true;
+  den.aspects.kg = { host, ... }: {
+    homeManager.programs.starship = {
+      enable = !host.isServer;
       presets = [ "bracketed-segments" ];
     };
   };

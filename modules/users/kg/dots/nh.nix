@@ -1,7 +1,7 @@
 {
-  den.aspects.kg.homeManager = {
-    programs.nh = {
-      enable = true;
+  den.aspects.kg = { host, ... }: {
+    homeManager.programs.nh = {
+      enable = !host.isServer;
       clean = {
         enable = true;
         extraArgs = [

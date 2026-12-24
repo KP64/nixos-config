@@ -112,34 +112,32 @@ in
             layout = "de";
             options = [ "caps:escape" ];
           };
-          language.base = lib.mkIf (!host.isServer) "ru_RU.UTF-8";
-          packages =
-            (with pkgs; [
+          packages = [
+            pkgs.systemctl-tui
+          ]
+          ++ (lib.optionals (!host.isServer) (
+            with pkgs;
+            [
               igrep
-              systemctl-tui
-            ])
-            ++ (lib.optionals (!host.isServer && host.isGraphical) (
-              with pkgs;
-              [
-                kicad
-                yubioath-flutter
-              ]
-            ))
-            ++ (lib.optionals (!host.isServer) (
-              with pkgs;
-              [
-                bluetui
-                caligula
-                kubernix
-              ]
-            ));
+              bluetui
+              caligula
+              kubernix
+            ]
+          ))
+          ++ (lib.optionals (!host.isServer && host.isGraphical) (
+            with pkgs;
+            [
+              kicad
+              yubioath-flutter
+            ]
+          ));
         };
 
         sops.defaultSopsFile = ./secrets/user.yaml;
 
-        programs = {
+        programs = lib.optionalAttrs (!host.isServer) {
           bat.enable = true;
-          cava.enable = !host.isServer;
+          cava.enable = true;
           fastfetch.enable = true;
           ripgrep.enable = true;
           skim.enable = true;
