@@ -200,6 +200,22 @@
         "type": "github"
       }
     },
+    "fact-check": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794972487,
+        "narHash": "sha256-cJlKsIrrLbIJSW0jOUA+u3VQsPw+WUTRAGDv9v4q4Eo=",
+        "owner": "conorbronsdon",
+        "repo": "fact-check",
+        "rev": "57356a7a73b09ea7f522d3186e77bbb0050c3c80",
+        "type": "github"
+      },
+      "original": {
+        "owner": "conorbronsdon",
+        "repo": "fact-check",
+        "type": "github"
+      }
+    },
     "files": {
       "inputs": {
         "flake-parts": [
@@ -744,6 +760,7 @@
         "claude-plugins-official": "claude-plugins-official",
         "den": "den",
         "disko": "disko",
+        "fact-check": "fact-check",
         "files": "files",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",

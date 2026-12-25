@@ -95,6 +95,12 @@
       repo = "disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    fact-check = {
+      type = "github";
+      owner = "conorbronsdon";
+      repo = "fact-check";
+      flake = false;
+    };
     files = {
       type = "github";
       owner = "mightyiam";
