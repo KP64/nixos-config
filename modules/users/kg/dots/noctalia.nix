@@ -93,7 +93,7 @@ toplevel@{ self, ... }:
               directory = builtins.path {
                 name = "Wallpapers";
                 path = "${self}/assets/wallpapers";
-                sha256 = "sha256-3FvYiYaD1jOV4K3WNwePGbRvUG4Ez8lpS894A7c7vH4=";
+                sha256 = "sha256-qAORhhT5q27lNNvb2+sa/n/UOl4kGPYZ6XXHFuBLQjc=";
               };
             };
           };
