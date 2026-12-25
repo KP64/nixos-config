@@ -14,9 +14,9 @@
           enable = true;
           hostKeys =
             let
-              persistentSSHDir = "${host.settings.impermanence.path}/etc/ssh";
+              persistentSSHDir = "${lib.optionalString (host.hasAspect den.aspects.impermanence) host.settings.impermanence.path}/etc/ssh";
             in
-            lib.mkIf (host.hasAspect den.aspects.impermanence) [
+            [
               {
                 path = "${persistentSSHDir}/ssh_host_ed25519_key";
                 type = "ed25519";
