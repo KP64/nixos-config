@@ -67,6 +67,8 @@ in
         imports = [ inputs.nix-index-database.homeModules.nix-index ];
 
         config = lib.mkMerge [
+          { programs.nix-index-database.comma.enable = !host.isServer; }
+
           (lib.mkIf (nixosConfig == null) {
             inherit nixpkgs;
 
@@ -84,15 +86,6 @@ in
                 trusted-public-keys = commonSettings.trusted-public-keys ++ [
                   "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
                 ];
-              };
-            };
-          })
-          (lib.mkIf (!host.isServer) {
-            programs = {
-              nix-index-database.comma.enable = true;
-              direnv = {
-                enable = true;
-                silent = true;
               };
             };
           })
