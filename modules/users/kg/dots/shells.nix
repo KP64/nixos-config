@@ -1,9 +1,9 @@
 { den, moduleWithSystem, ... }: {
-  den.aspects.kg = {
+  den.aspects.kg = { lib, ... }: {
     includes = [ (den.batteries.user-shell "bash") ];
 
     homeManager = moduleWithSystem (
-      { config, ... }: { lib, pkgs, ... }: {
+      { config, ... }: { pkgs, ... }: {
         programs = {
           carapace.enable = true;
 

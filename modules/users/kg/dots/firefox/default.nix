@@ -1,4 +1,4 @@
-toplevel@{ inputs, lib, ... }:
+toplevel@{ inputs, ... }:
 {
   flake-file.inputs = {
     better-fox = {
@@ -19,7 +19,7 @@ toplevel@{ inputs, lib, ... }:
   };
 
   den.aspects.kg =
-    { host, ... }:
+    { host, lib, ... }:
     lib.optionalAttrs (!host.isServer && host.isGraphical) {
       persistHome = { config, ... }: {
         directories = lib.optional config.programs.firefox.enable config.programs.firefox.configPath;

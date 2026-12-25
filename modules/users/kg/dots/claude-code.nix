@@ -1,10 +1,4 @@
-{
-  den,
-  inputs,
-  lib,
-  ...
-}:
-{
+{ den, inputs, ... }: {
   flake-file.inputs =
     builtins.mapAttrs
       (repo: owner: {
@@ -23,7 +17,7 @@
         kicad-happy = "aklofas";
       };
 
-  den.aspects.kg = {
+  den.aspects.kg = { lib, ... }: {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
     persistHome = { config, ... }: {

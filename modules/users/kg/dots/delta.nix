@@ -1,6 +1,6 @@
 {
-  den.aspects.kg = { host, ... }: {
-    homeManager.programs.delta = {
+  den.aspects.kg.homeManager = { host, ... }: {
+    programs.delta = {
       enable = !host.isServer;
       enableGitIntegration = true;
       enableJujutsuIntegration = true;

@@ -1,21 +1,33 @@
 toplevel: {
   den.aspects.kg =
+    { lib, ... }:
     let
       cond = host: !host.isServer && host.isGraphical;
     in
     {
       provides.to-hosts.nixos = { host, ... }: {
+        # Niri enables portals and keyrings by default.
         programs.niri.enable = cond host;
       };
+
+      persistHome =
+        {
+          osConfig ? null,
+          config,
+          ...
+        }:
+        {
+          directories = lib.optional (osConfig.services.gnome.gnome-keyring.enable or false
+          ) "${config.xdg.dataHome}/keyrings";
+        };
 
       # NOTE: Don't forget to install wireplumber on the device
       #       Reason: without it volume keybinds won't work
       homeManager =
-        { host, ... }:
         {
           nixosConfig ? null,
+          host,
           config,
-          lib,
           pkgs,
           ...
         }:
