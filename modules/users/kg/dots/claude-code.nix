@@ -109,7 +109,6 @@
               };
 
               env = {
-                CLAUDE_CODE_SUBPROCESS_ENV_SCRUB = "1";
                 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = lib.boolToString true;
                 DISABLE_FEEDBACK_COMMAND = lib.boolToString true;
                 DISABLE_NON_ESSENTIAL_MODEL_CALLS = lib.boolToString true;
