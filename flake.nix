@@ -39,12 +39,6 @@
   };
 
   inputs = {
-    andrej-karpathy-skills = {
-      type = "github";
-      owner = "multica-ai";
-      repo = "andrej-karpathy-skills";
-      flake = false;
-    };
     avoid-ai-writing = {
       type = "github";
       owner = "conorbronsdon";

@@ -68,9 +68,9 @@
       let
         adminYubikeyUSBGuardRules =
           host.users
-          |> lib.attrValues
+          |> builtins.attrValues
           |> builtins.filter (user: user.isAdmin)
-          |> lib.concatMap (user: user.yubikeys)
+          |> builtins.concatMap (user: user.yubikeys)
           |> map (
             key:
             ''allow id ${key.vendorID}:${key.modelID} serial "" name "${key.usbguard.name}" hash "${key.usbguard.hash}" with-interface equals-ordered { ${toString key.interfaces} } with-connect-type "hotplug"''
