@@ -73,7 +73,7 @@
                     type = "btrfs";
                     extraArgs = [ "-f" ];
                     subvolumes =
-                      lib.mapAttrs
+                      builtins.mapAttrs
                         (_: mountpoint: {
                           inherit mountpoint;
                           mountOptions = [

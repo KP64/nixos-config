@@ -1,4 +1,4 @@
-{ den, ... }:
+toplevel@{ den, ... }:
 {
   den.default = {
     nixos =
@@ -31,11 +31,7 @@
           # Only trust users.users.<name>.openssh.authorizedKeys.*
           authorizedKeysInHomedir = false;
           settings = {
-            AllowUsers =
-              host.users
-              |> builtins.attrValues
-              |> builtins.filter (u: u.isAdmin)
-              |> map (u: u.name);
+            AllowUsers = map (u: u.name) (toplevel.config.lib.flake.util.adminUsers host);
             PermitRootLogin = "no";
             PasswordAuthentication = false;
             KbdInteractiveAuthentication = false;

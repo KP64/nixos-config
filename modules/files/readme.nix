@@ -18,7 +18,7 @@
           let
             counts =
               host.config.hardware.facter.report.hardware.cpu
-              |> lib.groupBy (cpu: cpu.model_name or cpu.vendor_name)
+              |> builtins.groupBy (cpu: cpu.model_name or cpu.vendor_name)
               |> builtins.mapAttrs (_: builtins.length);
           in
           {
@@ -52,7 +52,7 @@
                 |> map (infos: infos.${lib.toLower def})
                 |> map (h: if def == "Name" then "[${h}](${getRelativePath "${self}/modules/hosts/${h}"})" else h);
 
-              maxLen = lib.foldl' (x: y: if x > y then x else y) 0 (
+              maxLen = builtins.foldl' (x: y: if x > y then x else y) 0 (
                 [ (builtins.stringLength def) ] ++ map builtins.stringLength values
               );
 
@@ -69,7 +69,7 @@
 
           rows = transpose columns;
         in
-        lib.concatMapStringsSep "\n" (row: "|${lib.concatStringsSep "|" row}|") rows;
+        lib.concatMapStringsSep "\n" (row: "|${builtins.concatStringsSep "|" row}|") rows;
 
       readme = # html
         ''

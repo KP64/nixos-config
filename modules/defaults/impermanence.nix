@@ -61,7 +61,7 @@
             hideMounts = true;
           }
           // lib.genAttrs [ "directories" "files" ] (
-            kind: lib.unique (lib.concatMap (entry: entry.${kind}) persist)
+            kind: lib.unique (builtins.concatMap (entry: entry.${kind}) persist)
           );
         };
 
@@ -76,7 +76,7 @@
           home.persistence.${host.settings.impermanence.path} = lib.genAttrs [ "directories" "files" ] (
             kind:
             persistHome
-            |> lib.concatMap (entry: entry.${kind})
+            |> builtins.concatMap (entry: entry.${kind})
             |> map (lib.removePrefix "${config.home.homeDirectory}/")
             |> lib.unique
           );

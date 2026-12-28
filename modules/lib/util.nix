@@ -1,5 +1,28 @@
-{ self, lib, ... }: {
+{
+  self,
+  den,
+  lib,
+  ...
+}:
+{
   nix-lib.lib.util = {
+    adminUsers = {
+      type = with lib.types; functionTo (listOf attrs);
+      fn = host: host.users |> builtins.attrValues |> builtins.filter (user: user.isAdmin);
+      description = "Returns the admin users of a den host.";
+    };
+
+    hostsWith = {
+      type = with lib.types; functionTo (listOf attrs);
+      fn =
+        cond:
+        den.hosts
+        |> builtins.attrValues
+        |> builtins.concatMap builtins.attrValues
+        |> builtins.filter cond;
+      description = "Returns every den host, across all systems, that satisfies the passed in condition.";
+    };
+
     toFlattenedByDots = {
       type = with lib.types; functionTo (attrsOf anything);
       fn =

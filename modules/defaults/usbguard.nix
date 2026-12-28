@@ -1,4 +1,4 @@
-{
+toplevel: {
   den = {
     schema.host = { lib, ... }: {
       options.usbguardCfg = lib.mkOption {
@@ -67,9 +67,8 @@
       }:
       let
         adminYubikeyUSBGuardRules =
-          host.users
-          |> builtins.attrValues
-          |> builtins.filter (user: user.isAdmin)
+          host
+          |> toplevel.config.lib.flake.util.adminUsers
           |> builtins.concatMap (user: user.yubikeys)
           |> map (
             key:

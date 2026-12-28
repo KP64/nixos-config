@@ -21,7 +21,7 @@
               ssid:
               let
                 chars = lib.stringToCharacters ssid;
-                isUnencoded = lib.all (c: builtins.match "[A-Za-z0-9 _-]" c != null) chars;
+                isUnencoded = builtins.all (c: builtins.match "[A-Za-z0-9 _-]" c != null) chars;
               in
               if isUnencoded then
                 ssid

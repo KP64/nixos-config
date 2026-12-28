@@ -1,4 +1,5 @@
-{ den, ... }: {
+toplevel@{ den, ... }:
+{
   # NOTE: Should something not work with decryption run:
   #         systemctl --user daemon-reload
   #         systemctl --user restart sops-nix
@@ -34,11 +35,7 @@
         PreferredAuthentications = "publickey";
       };
 
-      servers =
-        den.hosts
-        |> builtins.attrValues
-        |> lib.concatMap builtins.attrValues
-        |> builtins.filter (host: host.isServer);
+      servers = toplevel.config.lib.flake.util.hostsWith (host: host.isServer);
     in
     lib.optionalAttrs (!host.isServer) {
       home.file =
@@ -50,7 +47,7 @@
             source = ../keys/${keyName key}.pub;
           }
         )
-        |> lib.listToAttrs;
+        |> builtins.listToAttrs;
 
       sops.secrets =
         keys
@@ -58,7 +55,7 @@
           key:
           lib.nameValuePair "ssh-stubs/${key.service}/${key.yubikey}" { path = "${sshDir}/${keyName key}"; }
         )
-        |> lib.listToAttrs;
+        |> builtins.listToAttrs;
 
       programs.ssh = {
         enable = true;
@@ -72,7 +69,7 @@
                 yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
               )
             )
-            |> lib.listToAttrs
+            |> builtins.listToAttrs
           )
           // lib.mapAttrs' (
             service: forge:

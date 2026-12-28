@@ -26,7 +26,7 @@ let
     builtins.isAttrs node
     && (
       node ? settings
-      || lib.any (
+      || builtins.any (
         k:
         let
           v = node.${k} or null;
@@ -51,11 +51,11 @@ let
       config = own.config or { };
       options =
         (own.options or { })
-        // lib.mapAttrs (
+        // builtins.mapAttrs (
           name: child:
           if collides isRoot name child then
             throw "den settings: aspect `${
-              lib.concatStringsSep "." (path ++ [ name ])
+              builtins.concatStringsSep "." (path ++ [ name ])
             }` declares settings, but `${name}` is a registered ${
               if (den.attributes or { }) ? ${name} then "Den attribute" else "class"
             }, so den reads it as that data and its settings would be dropped. Rename the aspect or the ${

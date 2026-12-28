@@ -1,5 +1,4 @@
 {
-  # TODO: Allow standard ed25519 keys on Servers for Scripts, etc.
   den.aspects.kg.homeManager =
     {
       host,
