@@ -101,6 +101,7 @@
                   "Read(~/.ssh/**)"
                   "Read(~/.gnupg/**)"
                   "Read(~/.config/sops/**)"
+                  "Read(~/.config/sops-nix/**)"
                   "Read(//run/secrets/**)"
                   # Planted .git hooks/config would run unsandboxed on the next git call; Claude can't commit.
                   # Blocks the file tools and, via sandbox denyWrite, Bash; other repos' .git is outside the writable cwd.
