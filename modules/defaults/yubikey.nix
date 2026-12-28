@@ -80,10 +80,11 @@
         { config, user, ... }:
         let
           ageKeys = user.yubikeys |> map (yubi: yubi.ageplugin) |> builtins.filter (key: key != null);
+          keyPath = "sops/age/keys.txt";
         in
         lib.mkIf (ageKeys != [ ]) {
-          sops.age.keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
-          xdg.configFile."sops/age/keys.txt" = {
+          sops.age.keyFile = "${config.xdg.configHome}/${keyPath}";
+          xdg.configFile.${keyPath} = {
             force = true;
             text = lib.concatLines ageKeys;
           };
