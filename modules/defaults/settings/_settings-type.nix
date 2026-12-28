@@ -12,7 +12,8 @@ let
   # "does not exist" error at the definition.
   hasOptions =
     v:
-    builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
+    builtins.isAttrs v
+    && (v._type or null == "option" || builtins.any hasOptions (builtins.attrValues v));
   collides =
     isRoot: k: v:
     !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
