@@ -12,7 +12,7 @@ let
     substituters = [ "https://nix-community.cachix.org" ];
     trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
 
-    # TODO: Set to fatal when nixpkgs fixes their stuff.
+    # TODO: Set to fatal when https://github.com/NixOS/nixpkgs/issues/544986 closes.
     lint-absolute-path-literals = "warn";
     lint-short-path-literals = "fatal";
     lint-url-literals = "fatal";
