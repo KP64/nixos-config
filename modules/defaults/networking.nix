@@ -1,14 +1,15 @@
 {
-  den.default.nixos = { config, ... }: {
-    systemd.network.enable = true;
+  den.default.nixos = { host, ... }: {
+    systemd.network = {
+      enable = true;
+      wait-online.anyInterface = !host.isServer;
+    };
+
+    hardware.facter.detected.dhcp.enable = false;
+
     networking = {
       useDHCP = false;
       dhcpcd.enable = false;
-
-      wireless = {
-        fallbackToWPA2 = false;
-        scanOnLowSignal = 1 < (builtins.length (builtins.attrNames config.networking.wireless.networks));
-      };
 
       firewall = {
         pingLimit = "10/second burst 20 packets";

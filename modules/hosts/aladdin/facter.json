@@ -1677,7 +1677,7 @@
           "virtual": "0x30"
         },
         "architecture": "x86_64",
-        "bogo": 7400,
+        "bogo": 7399,
         "bugs": [
           "sysret_ss_attrs",
           "null_seg",
@@ -3554,7 +3554,7 @@
         "module_alias": "pci:v00008086d00002723sv00008086sd00000084bc02sc80i00",
         "resources": [
           {
-            "address": 57,
+            "address": 99,
             "type": "hwaddr"
           },
           {
@@ -3659,7 +3659,7 @@
         },
         "sysfs_bus_id": "0000:07:00.0",
         "sysfs_id": "/devices/pci0000:00/0000:00:01.3/0000:02:00.2/0000:03:05.0/0000:07:00.0",
-        "unix_device_names": ["wlan0"],
+        "unix_device_names": ["wlp7s0"],
         "vendor": {
           "hex": "8086",
           "name": "Intel Corporation",
@@ -3699,10 +3699,10 @@
         "driver_modules": ["iwlwifi"],
         "drivers": ["iwlwifi"],
         "index": 91,
-        "model": "WLAN network interface",
+        "model": "Ethernet network interface",
         "resources": [
           {
-            "address": 57,
+            "address": 99,
             "type": "hwaddr"
           },
           {
@@ -3711,13 +3711,13 @@
           }
         ],
         "sub_class": {
-          "hex": "000a",
-          "name": "WLAN",
-          "value": 10
+          "hex": "0001",
+          "name": "Ethernet",
+          "value": 1
         },
         "sysfs_device_link": "/devices/pci0000:00/0000:00:01.3/0000:02:00.2/0000:03:05.0/0000:07:00.0",
-        "sysfs_id": "/class/net/wlan0",
-        "unix_device_names": ["wlan0"]
+        "sysfs_id": "/class/net/wlp7s0",
+        "unix_device_names": ["wlp7s0"]
       },
       {
         "attached_to": 25,

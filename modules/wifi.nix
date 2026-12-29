@@ -1,6 +1,5 @@
 {
   # TODO: Use nixpkgs module when https://github.com/NixOS/nixpkgs/pull/571920 is merged
-  # TODO: Fix renaming issue (revert back to wpa_supplicant?)
   den.aspects.wifi.nixos =
     {
       host,
@@ -50,14 +49,14 @@
           });
       };
 
-      # TODO: This may be correct now but may change anytime. Change this.
-      topology.self.interfaces.wlan0.network = "home";
+      # Module's 80-iwd.link forces "keep kernel"; mask it so 99-default.link names wlan devices.
+      systemd.network.links."80-iwd".enable = false;
 
       networking.wireless.iwd = {
         enable = true;
         settings = {
-          # Let systemd-networkd handle this.
-          Network.EnableIPv6 = false;
+          # Keep the kernel/udev-created netdev instead of recreating it.
+          DriverQuirks.DefaultInterface = "*";
           General = {
             ManagementFrameProtection = 2;
             AddressRandomization = "network";

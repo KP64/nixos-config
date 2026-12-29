@@ -10,12 +10,10 @@
       settings.rpi.type = "400";
     };
 
-    aspects.sheherazade = {
-      includes = with den.aspects; [
-        rpi
-        fs._.rpi._.ext4
-        rtc
-      ];
-    };
+    aspects.sheherazade.includes = with den.aspects; [
+      rpi
+      fs._.rpi._.ext4
+      rtc
+    ];
   };
 }

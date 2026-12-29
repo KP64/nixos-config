@@ -22,7 +22,11 @@
         fs._.btrfs-impermanent-fido
       ];
 
-      nixos.services.xserver.xkb.layout = "de";
+      nixos = { config, ... }: {
+        topology.self.hardware.info = (builtins.head config.hardware.facter.report.hardware.cpu).model_name;
+
+        services.xserver.xkb.layout = "de";
+      };
     };
   };
 }
