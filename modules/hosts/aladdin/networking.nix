@@ -7,7 +7,7 @@
       systemd.network.networks =
         let
           DHCP = "ipv4";
-          Token = "prefixstable";
+          Token = [ "prefixstable" ];
           networkConfig = {
             DNSSEC = true;
             LLMNR = false;
@@ -27,7 +27,7 @@
               dhcpV4Config = { inherit RouteMetric; };
               ipv6AcceptRAConfig = { inherit RouteMetric Token; };
             };
-          "20-ether" =
+          "10-ether" =
             let
               RouteMetric = 100;
             in
