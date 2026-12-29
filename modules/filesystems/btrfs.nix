@@ -21,6 +21,7 @@
         luksName = "cryptroot";
         # Temporary key used only while installing. Wiped once both Passkeys are enrolled.
         installKey = "/tmp/${luksName}.key";
+        rootVol = "/root";
         homeVol = "/home";
       in
       {
@@ -82,7 +83,7 @@
                           ];
                         })
                         {
-                          "/root" = "/";
+                          ${rootVol} = "/";
                           "/nix" = "/nix";
                           ${homeVol} = homeVol;
                           "/persist" = host.settings.impermanence.path;
@@ -128,7 +129,15 @@
                       const device: path = "${luksDevice}"
                       # Archives kept per subvolume, i.e. the state of the last boots.
                       const keep = 10
-                      const subvolumes = [root home]
+                      const subvolumes = [${
+                        toString (
+                          map (lib.removePrefix "/") [
+                            rootVol
+                            homeVol
+                          ]
+                        )
+                      }]
+
 
                       # Move a subvolume into old_roots, named after its last change, and create an empty one.
                       def rotate [name: path]: nothing -> nothing {
@@ -136,11 +145,11 @@
                           let archives = $top | path join old_roots $name
                           mkdir $archives
                           if ($current | path exists) {
-                              let modified = ls --directory $current | first | get modified
+                              let modified = ls --directory $current | first --strict | get modified
                               let target = $archives | path join ($modified | format date %Y-%m-%d_%H:%M:%S)
                               # mv into an existing directory would nest the subvolume inside it.
                               if ($target | path exists) {
-                                  error make {msg: $"($target) exists"}
+                                  error make --unspanned $"($target) exists"
                               }
                               mv $current $target
                           }
