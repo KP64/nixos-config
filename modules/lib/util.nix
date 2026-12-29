@@ -55,7 +55,7 @@
         }:
         builtins.path {
           name = "asset-${file}";
-          path = "${self}/assets/${type}/${file}";
+          path = ../../assets/${type}/${file};
           recursive = false;
           inherit sha256;
         };

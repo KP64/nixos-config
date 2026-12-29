@@ -14,7 +14,7 @@ in
     isGraphical = mkOpt "can run Graphical applications";
     isServer = mkOpt "is a Server";
     isGamingCapable = mkOpt "can run Games";
-    isConfigBuilder = mkOpt "is powerful enough to build the whole config";
+    isBuilder = mkOpt "is powerful enough to build the whole config";
     ipv6Token = lib.mkOption {
       default = null;
       type = lib.types.nullOr lib.types.nonEmptyStr;

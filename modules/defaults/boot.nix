@@ -9,6 +9,7 @@
         systemd-boot = {
           enable = config.hardware.facter.report.uefi.supported;
           editor = false;
+          configurationLimit = 30;
           bootCounting.enable = true;
         };
       };

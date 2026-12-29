@@ -1,5 +1,4 @@
-toplevel@{ den, ... }:
-{
+toplevel: {
   # NOTE: Should something not work with decryption run:
   #         systemctl --user daemon-reload
   #         systemctl --user restart sops-nix

@@ -2,7 +2,7 @@
   den = {
     hosts.aladdin = {
       isServer = false;
-      isConfigBuilder = true;
+      isBuilder = true;
       isGamingCapable = true;
       isGraphical = true;
 

@@ -7,11 +7,9 @@
       ) "/var/log/journal";
     };
 
-    nixos =
-      { host, ... }:
-      lib.optionalAttrs (!host.isServer) {
-        systemd.coredump.enable = false;
-        services.journald.settings.Journal.Storage = "volatile";
-      };
+    nixos = { host, ... }: {
+      systemd.coredump.enable = host.isServer;
+      services.journald.settings.Journal.Storage = lib.mkIf (!host.isServer) "volatile";
+    };
   };
 }

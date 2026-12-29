@@ -1,5 +1,4 @@
 {
-  # NOTE: Settings are taken from https://wiki.nixos.org/wiki/Plymouth
   den.default.nixos =
     {
       host,

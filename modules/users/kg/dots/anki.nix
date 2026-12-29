@@ -10,14 +10,14 @@
         usernameSecret = "anki/username";
         syncKeySecret = "anki/sync_key";
       in
-      lib.optionalAttrs (!host.isServer && host.isGraphical) {
-        sops.secrets = {
+      {
+        sops.secrets = lib.mkIf config.programs.anki.enable {
           ${usernameSecret} = { };
           ${syncKeySecret} = { };
         };
 
         programs.anki = {
-          enable = true;
+          enable = !host.isServer && host.isGraphical;
           style = "anki";
           theme = "followSystem";
           uiScale = 1.0;

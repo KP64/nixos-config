@@ -1,16 +1,12 @@
-toplevel@{ lib, ... }:
+toplevel@{ den, lib, ... }:
 {
-  den.default.nixos = { host, config, ... }: {
+  den.default.nixos = { host, ... }: {
     boot.binfmt.emulatedSystems =
-      let
-        getArch = config: config.nixpkgs.hostPlatform.system;
-        currentArch = getArch config;
-      in
-      toplevel.config.flake.nixosConfigurations
-      |> builtins.attrValues
-      |> map (machine: getArch machine.config)
-      |> builtins.filter (arch: arch != currentArch)
+      toplevel.config.lib.flake.util.hostsWith (h: h.class == "nixos")
+      ++ (den.homes |> builtins.attrValues |> builtins.concatMap builtins.attrValues)
+      |> map (e: e.system)
+      |> builtins.filter (system: system != host.system)
       |> lib.unique
-      |> lib.optionals host.isConfigBuilder;
+      |> lib.optionals host.isBuilder;
   };
 }

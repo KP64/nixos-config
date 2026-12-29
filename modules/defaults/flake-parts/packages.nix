@@ -1,4 +1,4 @@
-{ inputs, self, ... }: {
+{ inputs, ... }: {
   flake-file.inputs.pkgs-by-name-for-flake-parts = {
     type = "github";
     owner = "drupol";
@@ -8,7 +8,7 @@
   imports = [ inputs.pkgs-by-name-for-flake-parts.flakeModule ];
 
   perSystem = { config, ... }: {
-    pkgsDirectory = "${self}/pkgs";
+    pkgsDirectory = ../../../pkgs;
     pkgsFilterByPlatforms = true;
 
     checks = config.packages;

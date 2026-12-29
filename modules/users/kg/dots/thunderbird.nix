@@ -16,7 +16,7 @@ toplevel: {
         inherit (config.home) username;
         inherit (toplevel.config.lib.flake.util) toFlattenedByDots;
       in
-      lib.optionalAttrs (!host.isServer && host.isGraphical) {
+      {
         accounts.email.accounts.${username} = {
           primary = true;
           address = user.email;
@@ -28,7 +28,7 @@ toplevel: {
         catppuccin.thunderbird.profile = username;
 
         programs.thunderbird = {
-          enable = true;
+          enable = !host.isServer && host.isGraphical;
           profiles.${username} = {
             isDefault = true;
             withExternalGnupg = true;

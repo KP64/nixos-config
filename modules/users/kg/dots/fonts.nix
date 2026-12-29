@@ -8,8 +8,8 @@
       pkgs,
       ...
     }:
-    lib.optionalAttrs host.isGraphical {
-      fonts.fontconfig.enable = nixosConfig.fonts.fontconfig.enable or true;
+    {
+      fonts.fontconfig.enable = nixosConfig.fonts.fontconfig.enable or host.isGraphical;
 
       home.packages = lib.optionals config.fonts.fontconfig.enable (
         with pkgs;

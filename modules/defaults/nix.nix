@@ -36,6 +36,7 @@ in
     nixos =
       {
         host,
+        config,
         lib,
         pkgs,
         ...
@@ -49,14 +50,24 @@ in
           settings = commonSettings // {
             allowed-users = [ ];
           };
-          optimise.automatic = true;
+          # Only needed when the store isn't deduplicated on every build already.
+          optimise.automatic = !config.nix.settings.auto-optimise-store;
           channel.enable = false;
+        };
+
+        programs.nh = {
+          enable = true;
+          clean = {
+            enable = true;
+            dates = lib.mkIf host.isBuilder "monthly";
+            extraArgs = "--keep 5 --keep-since 4d";
+          };
         };
       };
 
     homeManager =
       {
-        nixosConfig ? null,
+        osConfig ? null,
         host,
         config,
         lib,
@@ -69,7 +80,7 @@ in
         config = lib.mkMerge [
           { programs.nix-index-database.comma.enable = !host.isServer; }
 
-          (lib.mkIf (nixosConfig == null) {
+          (lib.mkIf (osConfig == null) {
             inherit nixpkgs;
 
             # TODO: Remove once: https://github.com/nix-community/home-manager/pull/5766 or

@@ -7,9 +7,9 @@
       pkgs,
       ...
     }:
-    lib.optionalAttrs (!host.isServer && host.isGraphical) {
+    {
       programs.kitty = {
-        enable = true;
+        enable = !host.isServer && host.isGraphical;
         font = {
           name = "JetBrainsMono Nerd Font";
           package = pkgs.nerd-fonts.jetbrains-mono;

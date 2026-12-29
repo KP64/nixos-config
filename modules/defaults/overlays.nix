@@ -10,9 +10,7 @@
       [ (pipe.from "nixpkgs-overlays" [ pipe.expose ]) ];
     schema.user.includes = [ den.policies.project-user-overlays ];
 
-    default.includes = [ den.aspects.nixpkgs-overlays ];
-
-    aspects.nixpkgs-overlays = {
+    default = {
       os = { nixpkgs-overlays, lib, ... }: { nixpkgs.overlays = lib.unique nixpkgs-overlays; };
       homeManager =
         {

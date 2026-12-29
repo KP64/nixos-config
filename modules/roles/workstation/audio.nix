@@ -10,6 +10,7 @@
     user = { config, lib, ... }: {
       extraGroups = lib.optional (config.musnix.enable or false) config.users.groups.audio.name;
     };
+
     nixos =
       { host, lib, ... }:
       lib.optionalAttrs (!host.isServer) {

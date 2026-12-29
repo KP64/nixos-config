@@ -1,16 +1,22 @@
 {
-  den.aspects.kg.homeManager = { host, ... }: {
-    programs.nh = {
-      enable = !host.isServer;
-      clean = {
-        enable = true;
-        extraArgs = [
-          "--keep"
-          "5"
-          "--keep-since"
-          "4d"
-        ];
+  den.aspects.kg.homeManager =
+    {
+      osConfig ? null,
+      host,
+      ...
+    }:
+    {
+      programs.nh = {
+        enable = !host.isServer;
+        clean = {
+          enable = !osConfig.programs.nh.clean.enable or false;
+          extraArgs = [
+            "--keep"
+            "5"
+            "--keep-since"
+            "4d"
+          ];
+        };
       };
     };
-  };
 }

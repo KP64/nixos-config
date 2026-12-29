@@ -1,4 +1,4 @@
-{ self, inputs, ... }: {
+{ inputs, ... }: {
   flake-file.inputs.sops-nix = {
     type = "github";
     owner = "Mic92";
@@ -95,7 +95,7 @@
             };
             defaultSopsFile =
               let
-                path = "${self}/modules/hosts/${config.networking.hostName}/secrets.yaml";
+                path = ../../modules/hosts/${config.networking.hostName}/secrets.yaml;
               in
               lib.mkIf (builtins.pathExists path) path;
           };

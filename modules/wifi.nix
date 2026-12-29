@@ -1,5 +1,6 @@
-{ self, ... }: {
+{
   # TODO: Use nixpkgs module when https://github.com/NixOS/nixpkgs/pull/571920 is merged
+  # TODO: Fix renaming issue (revert back to wpa_supplicant?)
   den.aspects.wifi.nixos =
     {
       host,
@@ -10,7 +11,7 @@
     {
       sops = {
         secrets.wifi-password = {
-          sopsFile = "${self}/secrets/home-wifi.yaml";
+          sopsFile = ../secrets/home-wifi.yaml;
           key = "password";
         };
         templates =
@@ -48,6 +49,9 @@
             '';
           });
       };
+
+      # TODO: This may be correct now but may change anytime. Change this.
+      topology.self.interfaces.wlan0.network = "home";
 
       networking.wireless.iwd = {
         enable = true;

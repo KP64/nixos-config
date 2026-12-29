@@ -1,7 +1,29 @@
 toplevel: {
-  den = {
-    schema.host = { lib, ... }: {
-      options.usbguardCfg = lib.mkOption {
+  den.default.nixos =
+    {
+      host,
+      config,
+      lib,
+      ...
+    }:
+    let
+      adminYubikeyUSBGuardRules =
+        host
+        |> toplevel.config.lib.flake.util.adminUsers
+        |> builtins.concatMap (user: user.yubikeys)
+        |> map (
+          key:
+          ''allow id ${key.vendorID}:${key.modelID} serial "" name "${key.usbguard.name}" hash "${key.usbguard.hash}" with-interface equals-ordered { ${toString key.interfaces} } with-connect-type "hotplug"''
+        );
+
+      allowRules =
+        config.services.usbguard.allowedDevices
+        |> map (device: [ "allow" ] ++ (device |> builtins.attrValues |> builtins.filter (v: v != null)))
+        |> map toString
+        |> lib.concatLines;
+    in
+    {
+      options.services.usbguard.allowedDevices = lib.mkOption {
         default = [ ];
         type =
           let
@@ -56,34 +78,17 @@ toplevel: {
             }
           );
       };
-    };
-
-    default.nixos =
-      {
-        host,
-        config,
-        lib,
-        ...
-      }:
-      let
-        adminYubikeyUSBGuardRules =
-          host
-          |> toplevel.config.lib.flake.util.adminUsers
-          |> builtins.concatMap (user: user.yubikeys)
-          |> map (
-            key:
-            ''allow id ${key.vendorID}:${key.modelID} serial "" name "${key.usbguard.name}" hash "${key.usbguard.hash}" with-interface equals-ordered { ${toString key.interfaces} } with-connect-type "hotplug"''
-          );
-
-        hostRules =
-          host.usbguardCfg
-          |> map (device: [ "allow" ] ++ (device |> builtins.attrValues |> builtins.filter (v: v != null)))
-          |> map toString
-          |> lib.concatLines;
-      in
-      lib.mkIf (host.usbguardCfg != [ ]) {
+      config = {
+        assertions = [
+          {
+            assertion =
+              config.services.usbguard.enable
+              -> builtins.any (d: lib.hasInfix "09:00:" d.interfaces) config.services.usbguard.allowedDevices;
+            message = "You have to whitelist at least the USB controllers of the device.";
+          }
+        ];
         services.usbguard = {
-          enable = true;
+          enable = host.isServer;
           IPCAllowedGroups = [ config.users.groups.wheel.name ];
 
           # NOTE: Port numbering is unstable/inconsistent on most devices each boot.
@@ -92,8 +97,8 @@ toplevel: {
           presentControllerPolicy = "apply-policy";
           restoreControllerDeviceState = true;
 
-          rules = hostRules + (lib.concatLines adminYubikeyUSBGuardRules);
+          rules = allowRules + (lib.concatLines adminYubikeyUSBGuardRules);
         };
       };
-  };
+    };
 }

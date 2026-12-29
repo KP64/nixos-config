@@ -1,5 +1,4 @@
-toplevel@{ self, ... }:
-{
+toplevel: {
   den.aspects.kg = { lib, ... }: {
     persistHome = { config, ... }: {
       # Marker that the first-run welcome wizard was completed.
@@ -65,7 +64,7 @@ toplevel@{ self, ... }:
             shell = {
               avatar_path = builtins.path {
                 name = "profile-pic";
-                path = "${self}/modules/users/${config.home.username}/pfp.jpg";
+                path = ../../${config.home.username}/pfp.jpg;
                 recursive = false;
                 sha256 = "sha256-Ah71B03bSn7MeHt/weKxp6aKoXxSre/ncXsCJ4MzLfg=";
               };
@@ -92,7 +91,7 @@ toplevel@{ self, ... }:
               };
               directory = builtins.path {
                 name = "Wallpapers";
-                path = "${self}/assets/wallpapers";
+                path = ../../../../assets/wallpapers;
                 sha256 = "sha256-qAORhhT5q27lNNvb2+sa/n/UOl4kGPYZ6XXHFuBLQjc=";
               };
             };

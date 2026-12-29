@@ -1,8 +1,8 @@
-{ lib, ... }: {
+{
   den.default.includes = [
     (
-      { host, ... }:
-      lib.optionalAttrs (!host.isServer && host.isGraphical) {
+      { host, lib, ... }:
+      lib.optionalAttrs (!host.isServer) {
         persistHome = { config, ... }: {
           directories = lib.optionals config.xdg.userDirs.createDirectories (
             with config.xdg.userDirs;
@@ -20,7 +20,19 @@
           );
         };
 
-        nixos = { config, lib, ... }: {
+        homeManager.xdg = {
+          enable = true;
+          userDirs = {
+            enable = true;
+            createDirectories = true;
+          };
+        };
+      }
+    )
+    (
+      { host, lib, ... }:
+      lib.optionalAttrs (!host.isServer && host.isGraphical) {
+        nixos = { config, ... }: {
           services.displayManager.sddm = {
             enable = true;
             wayland.enable = true;
@@ -49,14 +61,9 @@
           home.pointerCursor.enable = true;
 
           xdg = {
-            enable = true;
             autostart.enable = true;
             mime.enable = true;
             mimeApps.enable = true;
-            userDirs = {
-              enable = true;
-              createDirectories = true;
-            };
           };
         };
       }

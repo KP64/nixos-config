@@ -10,14 +10,22 @@ in
 {
   den = {
     default = {
-      os = { inherit nix; };
+      os =
+        {
+          host,
+          config,
+          lib,
+          ...
+        }:
+        lib.mkIf (host.isBuilder || config.nixpkgs.confdig.cudaSupport or false) { inherit nix; };
       homeManager =
         {
           lib,
           osConfig ? null,
+          config,
           ...
         }:
-        lib.mkIf (osConfig == null) { inherit nix; };
+        lib.mkIf (osConfig == null && config.nixpkgs.config.cudaSupport or false) { inherit nix; };
     };
 
     aspects.nvidia = {
