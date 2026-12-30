@@ -1,4 +1,5 @@
 {
+  config,
   self,
   den,
   lib,
@@ -64,7 +65,7 @@
       '';
     };
 
-    getRelativePath = {
+    getRelativePathMaybe = {
       type = with lib.types; functionTo nonEmptyStr;
       fn =
         path:
@@ -73,8 +74,19 @@
           str = toString path;
         in
         lib.removePrefix root str
-        |> lib.throwIfNot (lib.hasPrefix root str) "The path ${str} is not inside the flake"
-        |> lib.throwIfNot (builtins.pathExists path) "The path ${str} does not exist";
+        |> lib.throwIfNot (lib.hasPrefix root str) "The path ${str} is not inside the flake";
+      description = ''
+        Returns the specified path relative to the root directory.
+        The path does not have to exist.
+      '';
+    };
+
+    getRelativePath = {
+      type = with lib.types; functionTo nonEmptyStr;
+      fn =
+        path:
+        config.lib.flake.util.getRelativePathMaybe path
+        |> lib.throwIfNot (builtins.pathExists path) "The path ${toString path} does not exist";
       description = ''
         Returns the specified path relative to the root directory.
         If the path doesn't exist an error is thrown.

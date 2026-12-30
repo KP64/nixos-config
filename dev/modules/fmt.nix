@@ -18,8 +18,10 @@ toplevel@{ inputs, ... }:
       sopsFiles =
         nixosConfigs ++ hmConfigs
         |> builtins.concatMap (c: builtins.attrValues c.sops.secrets)
-        |> map (secret: getRelativePath secret.sopsFile)
-        |> lib.unique;
+        |> map (secret: secret.sopsFile)
+        |> lib.unique
+        |> builtins.filter builtins.pathExists
+        |> map getRelativePath;
 
       facterFiles =
         nixosConfigs

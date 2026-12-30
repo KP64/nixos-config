@@ -14,7 +14,7 @@
           age-plugin-yubikey
         ];
 
-      ageYubikeys = user: builtins.filter (yubi: yubi.ageplugin != null) user.yubikeys;
+      ageYubikeys = user: builtins.filter (yubi: yubi.age != null) user.yubikeys;
 
       keyDir = "/var/lib/sops-nix";
     in
@@ -62,6 +62,14 @@
         {
           imports = [ inputs.sops-nix.nixosModules.default ];
 
+          # modules/files/sops.nix skips hosts without a key, so building is what fails.
+          assertions = [
+            {
+              assertion = config.sops.secrets == { } || builtins.pathExists ../hosts/${host.name}/age.pub;
+              message = "Host ${host.name} uses sops secrets but has no modules/hosts/${host.name}/age.pub. Add it, run `nix run .#write-files` and `sops updatekeys` on its secret files.";
+            }
+          ];
+
           # NOTE: Generate keys no matter if openssh is enabled or not
           #         -> Needed for Sops-Nix
           services.openssh.generateHostKeys = true;
@@ -88,16 +96,9 @@
             )
             |> lib.concatLines;
 
-          sops = {
-            age = {
-              keyFile = "${keyDir}/key.txt";
-              plugins = lib.optionals anyUserHasYubikey (mkPlugins pkgs);
-            };
-            defaultSopsFile =
-              let
-                path = ../../modules/hosts/${config.networking.hostName}/secrets.yaml;
-              in
-              lib.mkIf (builtins.pathExists path) path;
+          sops.age = {
+            keyFile = "${keyDir}/key.txt";
+            plugins = lib.optionals anyUserHasYubikey (mkPlugins pkgs);
           };
         };
     };
