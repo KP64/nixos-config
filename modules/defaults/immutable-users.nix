@@ -1,9 +1,11 @@
-{
+{ lib, ... }: {
   den.default = {
     # UIDs and GIDs are allocated, not declared. Keep userborn's files so ownership in /persist and /home stays stable.
     # Persist the whole directory: userborn writes a temporary file and renames it over the target,
     # which fails on a bind-mounted file and replaces a symlink.
-    persist = { config, ... }: { directories = [ config.services.userborn.passwordFilesLocation ]; };
+    persist = { config, ... }: {
+      directories = lib.optional config.services.userborn.enable config.services.userborn.passwordFilesLocation;
+    };
 
     nixos = {
       services.userborn = {

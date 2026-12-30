@@ -10,8 +10,8 @@
     {
       sops = {
         secrets.wifi-password = {
-          sopsFile = ../secrets/home-wifi.yaml;
-          key = "password";
+          sopsFile = ./home.bin;
+          format = "binary";
         };
         templates =
           let

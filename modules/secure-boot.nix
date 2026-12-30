@@ -35,7 +35,13 @@
       home.packages = lib.optional user.isAdmin pkgs.sbctl;
     };
 
-    persist = { config, ... }: { directories = [ config.boot.lanzaboote.pkiBundle ]; };
+    persist = { config, ... }: {
+      directories =
+        lib.optional config.boot.lanzaboote.enable config.boot.lanzaboote.pkiBundle
+        # pcrlock.json records the TPM NV index of the policy. Losing it makes every boot allocate a new one until NV is full.
+        # Whole directory: systemd writes it atomically (rename), which fails on a bind-mounted file.
+        ++ lib.optional config.boot.lanzaboote.measuredBoot.enable "/var/lib/systemd";
+    };
 
     nixos = { host, config, ... }: {
       imports = [ inputs.lanzaboote.nixosModules.default ];

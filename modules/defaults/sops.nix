@@ -15,6 +15,8 @@
         ];
 
       ageYubikeys = user: builtins.filter (yubi: yubi.ageplugin != null) user.yubikeys;
+
+      keyDir = "/var/lib/sops-nix";
     in
     {
       homeManager =
@@ -42,6 +44,8 @@
             })
           ];
         };
+
+      persist.directories = [ keyDir ];
 
       nixos =
         {
@@ -86,11 +90,7 @@
 
           sops = {
             age = {
-              # TODO: Change to PQ key
-              sshKeyFile =
-                (lib.findFirst (
-                  key: key.type == "ed25519"
-                ) (throw "sops-nix needs an ed25519 SSH host key") config.services.openssh.hostKeys).path;
+              keyFile = "${keyDir}/key.txt";
               plugins = lib.optionals anyUserHasYubikey (mkPlugins pkgs);
             };
             defaultSopsFile =

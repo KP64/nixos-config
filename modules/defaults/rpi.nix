@@ -37,7 +37,7 @@ in
     schema.host = { config, lib, ... }: {
       instantiate = lib.mkIf (config.hasAspect den.aspects.rpi) (
         { modules, ... }:
-        inputs.${config.settings.rpi.input}.lib.nixosSystem {
+        inputs.${config.settings.rpi.input}.lib.nixosSystemFull {
           inherit modules;
           # Already taken care of
           trustCaches = false;

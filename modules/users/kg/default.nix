@@ -100,8 +100,8 @@ in
 
         sops.secrets."${user}_password" = {
           neededForUsers = true;
-          key = "password";
-          sopsFile = ./secrets/system.yaml;
+          format = "binary";
+          sopsFile = ./secrets/passwd.bin;
         };
       };
 
