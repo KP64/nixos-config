@@ -6,10 +6,10 @@
     let
       machineId = "/sysroot${
         if host.hasAspect den.aspects.impermanence then
-          "${host.settings.impermanence.path}/etc/machine-id"
+          "${host.settings.impermanence.path}/etc"
         else
-          "/var/lib/machine-id"
-      }";
+          "/var/lib"
+      }/machine-id";
     in
     lib.optionalAttrs host.isServer {
       # Mounted before switch-root: PID1 binds a transient ID over the placeholder at startup,
