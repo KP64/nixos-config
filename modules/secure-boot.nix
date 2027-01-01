@@ -61,15 +61,6 @@
           measuredBoot = {
             enable = config.boot.lanzaboote.measuredBoot.pcrs != [ ];
             pcrs = host.settings.boot.secure.measuredPcrs;
-            autoCryptenroll = {
-              # TODO: Enable this automatically on devices that use TPM as the LUKS disk unlocking mechanism
-              #       See https://github.com/nix-community/disko/pull/1280
-              # enable = true;
-              autoReboot = true;
-              # TODO: Make device a setting in the host aspect
-              #        -> The device should then be used as the device in the disko config too
-              device = config.boot.initrd.luks.devices.cryptroot.device;
-            };
           };
           autoGenerateKeys.enable = true;
           autoEnrollKeys = {

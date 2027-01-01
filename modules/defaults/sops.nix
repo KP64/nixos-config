@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ den, inputs, ... }: {
   flake-file.inputs.sops-nix = {
     type = "github";
     owner = "Mic92";
@@ -15,8 +15,6 @@
         ];
 
       ageYubikeys = user: builtins.filter (yubi: yubi.age != null) user.yubikeys;
-
-      keyDir = "/var/lib/sops-nix";
     in
     {
       homeManager =
@@ -45,8 +43,6 @@
           ];
         };
 
-      persist.directories = [ keyDir ];
-
       nixos =
         {
           host,
@@ -58,6 +54,8 @@
         let
           users = lib.attrValues host.users;
           anyUserHasYubikey = builtins.any (user: user.yubikeys != [ ]) users;
+          # Read straight from persistent storage: activation decrypts before impermanence's stage-2 bind mounts exist.
+          keyDir = "${lib.optionalString (host.hasAspect den.aspects.impermanence) host.settings.impermanence.path}/var/lib/sops-nix";
         in
         {
           imports = [ inputs.sops-nix.nixosModules.default ];
@@ -69,10 +67,6 @@
               message = "Host ${host.name} uses sops secrets but has no modules/hosts/${host.name}/age.pub. Add it, run `nix run .#write-files` and `sops updatekeys` on its secret files.";
             }
           ];
-
-          # NOTE: Generate keys no matter if openssh is enabled or not
-          #         -> Needed for Sops-Nix
-          services.openssh.generateHostKeys = true;
 
           # Inserting a YubiKey makes every user manager start sops-nix.service.
           # A start job is a no-op on an active unit and reruns a failed one.

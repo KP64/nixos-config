@@ -31,14 +31,13 @@
 
       systemd.enableStrictShellChecks = true;
 
-      # TODO: Enable when Sops-Nix works with that.
-      # system = {
-      #   etc.overlay = {
-      #     enable = true;
-      #     mutable = false;
-      #   };
-      #   nixos-init.enable = true;
-      # };
+      system = {
+        etc.overlay = {
+          enable = true;
+          mutable = false;
+        };
+        nixos-init.enable = true;
+      };
     };
   };
 }

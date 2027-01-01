@@ -92,8 +92,11 @@
           Don't believe me? Look at the ["License"](${
             # Makes sure the License file exists and is consistent.
             # Edge case: file has "-" in the name.
-            builtins.path rec {
+            let
               name = "UNLICENSE";
+            in
+            builtins.path {
+              inherit name;
               path = "${self}/${name}";
               recursive = false;
               sha256 = "sha256-tQZYOMusRS38hVum5uAxSBrSxoQG9w0h6tkyE3RlPmw=";

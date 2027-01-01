@@ -121,11 +121,11 @@ toplevel@{ inputs, ... }:
               tomlFormat.generate "typos" {
                 files.extend-exclude = facterFiles;
                 default = {
-                  extend-words = lib.flip lib.genAttrs (w: w) [
+                  extend-words = lib.genAttrs [
                     "enew"
                     "facter"
                     "noice"
-                  ];
+                  ] lib.id;
                   extend-ignore-identifiers-re = [ "age*" ];
                 };
               }

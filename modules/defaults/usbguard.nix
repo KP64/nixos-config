@@ -1,4 +1,5 @@
-toplevel: {
+toplevel@{ den, ... }:
+{
   den.default.nixos =
     {
       host,
@@ -13,7 +14,11 @@ toplevel: {
         |> builtins.concatMap (user: user.yubikeys)
         |> map (
           key:
-          ''allow id ${key.vendorID}:${key.modelID} serial "" name "${key.usbguard.name}" hash "${key.usbguard.hash}" with-interface equals-ordered { ${toString key.interfaces} } with-connect-type "hotplug"''
+          let
+            # NOTE: Raspberry pis don't support ACPI so they can't know how the yubikey is connected.
+            connectType = if host.hasAspect den.aspects.rpi then "unknown" else "hotplug";
+          in
+          ''allow id ${key.vendorID}:${key.modelID} serial "" name "${key.usbguard.name}" hash "${key.usbguard.hash}" with-interface equals-ordered { ${toString key.interfaces} } with-connect-type "${connectType}"''
         );
 
       allowRules =

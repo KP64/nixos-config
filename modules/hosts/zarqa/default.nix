@@ -7,15 +7,22 @@
       isGraphical = false;
       ipv6Token = "201";
 
-      settings.rpi = {
-        type = "3";
-        model = "B+";
+      settings = {
+        rpi = {
+          type = "3";
+          model = "B+";
+        };
+        fs = {
+          disk.device = "/dev/mmcblk0";
+          esp.mountpoint = "/boot/firmware";
+        };
       };
     };
 
     aspects.zarqa.includes = with den.aspects; [
       rpi
-      fs._.rpi._.ext4
+      fs._.esp
+      fs._.btrfs-impermanent
       rtc
     ];
   };

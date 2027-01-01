@@ -7,12 +7,19 @@
       isGraphical = false;
       ipv6Token = "224";
 
-      settings.rpi.type = "400";
+      settings = {
+        rpi.type = "400";
+        fs = {
+          disk.device = "/dev/mmcblk0";
+          esp.mountpoint = "/boot/firmware";
+        };
+      };
     };
 
     aspects.sheherazade.includes = with den.aspects; [
       rpi
-      fs._.rpi._.ext4
+      fs._.esp
+      fs._.btrfs-impermanent
       rtc
     ];
   };

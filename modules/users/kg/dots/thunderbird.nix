@@ -32,11 +32,15 @@ toplevel: {
           profiles.${username} = {
             isDefault = true;
             withExternalGnupg = true;
-            search = rec {
-              default = "ddg";
-              privateDefault = default;
-              force = true;
-            };
+            search =
+              let
+                default = "ddg";
+              in
+              {
+                inherit default;
+                privateDefault = default;
+                force = true;
+              };
             settings = toFlattenedByDots {
               extensions.autoDisableScopes = 0;
               general.autoScroll = true;

@@ -171,11 +171,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797255597,
-        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
+        "lastModified": 1798698284,
+        "narHash": "sha256-QAeC6HlmUwsCD/99BMtaN+iAP7cKx+dgJThEjwyKbn0=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
+        "rev": "8eca3aab851775a085ffac33064f23d25af1ae5d",
         "type": "github"
       },
       "original": {
@@ -581,39 +581,6 @@
         "type": "github"
       }
     },
-    "nixos-raspberrypi-no-console": {
-      "inputs": {
-        "argononed": [
-          "nixos-raspberrypi",
-          "argononed"
-        ],
-        "flake-compat": [
-          "nixos-raspberrypi",
-          "flake-compat"
-        ],
-        "nixos-images": [
-          "nixos-raspberrypi",
-          "nixos-images"
-        ],
-        "nixpkgs": [
-          "nixos-raspberrypi",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797352644,
-        "narHash": "sha256-PuH9HZB9SwprKGk0/jLRNOqgUqlVSqLLjimQu48pIEY=",
-        "owner": "KP64",
-        "repo": "nixos-raspberrypi",
-        "rev": "998b5c82509c96d1a09176937c7a7a3e5714de2d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "KP64",
-        "repo": "nixos-raspberrypi",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796090349,
@@ -759,7 +726,6 @@
         "nix-minecraft": "nix-minecraft",
         "nix-topology": "nix-topology",
         "nixos-raspberrypi": "nixos-raspberrypi",
-        "nixos-raspberrypi-no-console": "nixos-raspberrypi-no-console",
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "nur": "nur",

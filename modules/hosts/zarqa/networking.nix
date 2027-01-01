@@ -1,17 +1,47 @@
 { den, ... }: {
   den.aspects.zarqa = {
-    includes = [ den.aspects.wifi ];
+    includes = [ den.aspects.wifi._.home ];
 
     nixos = { host, ... }: {
-      systemd.network.networks."10-wlan0" = {
-        name = "wlan0";
-        DHCP = "ipv4";
-        networkConfig = {
-          IPv6AcceptRA = true;
-          IPv6PrivacyExtensions = false;
+      systemd.network.networks =
+        let
+          DHCP = "ipv4";
+          networkConfig = {
+            DNSSEC = true;
+            LLMNR = false;
+
+            IPv6AcceptRA = true;
+            IPv6PrivacyExtensions = false;
+          };
+        in
+        {
+          "10-wlan" =
+            let
+              RouteMetric = 600;
+            in
+            {
+              matchConfig.Type = "wlan";
+              inherit DHCP networkConfig;
+              dhcpV4Config = { inherit RouteMetric; };
+              ipv6AcceptRAConfig = {
+                inherit RouteMetric;
+                Token = [ "prefixstable" ];
+              };
+            };
+          "10-ether" =
+            let
+              RouteMetric = 100;
+            in
+            {
+              name = "en*";
+              inherit DHCP networkConfig;
+              dhcpV4Config = { inherit RouteMetric; };
+              ipv6AcceptRAConfig = {
+                inherit RouteMetric;
+                Token = [ "static:::${host.ipv6Token}" ];
+              };
+            };
         };
-        ipv6AcceptRAConfig.Token = "static:::${host.ipv6Token}";
-      };
     };
   };
 }
