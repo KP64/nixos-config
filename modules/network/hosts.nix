@@ -98,12 +98,15 @@ toplevel@{ lib, ... }:
               in
               hardware.network_interface or [ ]
               |> builtins.filter (iface: iface.sub_class.name != "Loopback")
-              |> map (iface: builtins.head iface.unix_device_names)
               |> (
-                names:
-                lib.genAttrs names (name: {
-                  type = if isWifi name then "wifi" else "ethernet";
-                })
+                ifaces:
+                lib.genAttrs' ifaces (
+                  iface:
+                  let
+                    name = builtins.head iface.unix_device_names;
+                  in
+                  lib.nameValuePair name { type = if isWifi name then "wifi" else "ethernet"; }
+                )
               )
             )
           )
@@ -122,9 +125,10 @@ toplevel@{ lib, ... }:
               physicalConnections = map (
                 target:
                 let
-                  node = builtins.head (lib.splitString "." target);
+                  # "node.interface"
+                  parts = builtins.match "([^.]+)\\.(.+)" target;
                 in
-                config.lib.topology.mkConnection node (lib.removePrefix "${node}." target)
+                config.lib.topology.mkConnection (builtins.head parts) (builtins.elemAt parts 1)
               ) iface.connectedTo;
             }
             // lib.optionalAttrs (networks != { }) (

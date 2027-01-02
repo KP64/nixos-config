@@ -5,12 +5,18 @@
   ...
 }:
 let
-  inherit (config.lib.flake.network) addressesIn cidrOf staticAddresses;
+  inherit (config.lib.flake.network) cidrOf staticAddresses withPrefix;
 
   netLib = inputs.nix-net-lib.lib;
 
-  # The prefix length of a CIDR range.
-  maskOf = cidr: (netLib.decompose cidr).mask;
+  # Static addresses of a topology node in a network.
+  addressesIn =
+    topology: netId: nodeId:
+    topology.nodes.${nodeId}.interfaces or { }
+    |> builtins.attrValues
+    |> builtins.filter (iface: iface.network == netId)
+    |> builtins.concatMap staticAddresses
+    |> lib.unique;
 in
 {
   flake-file.inputs.nix-net-lib = {
@@ -55,18 +61,16 @@ in
           lib.throwIfNot (builtins.all (p: p == 0) host.networkParts)
             "network: ${hostPart} is not a host part of ${cidr}"
             (
-              netLib.canonical (
-                (netLib.ip cidr).composeStr (lib.zipListsWith builtins.add network.networkParts
-                  host.deviceParts
-                ) null
-              )
+              (netLib.ip cidr).composeStr (lib.zipListsWith builtins.add network.networkParts
+                host.deviceParts
+              ) null
             );
       };
 
       withPrefix = {
         type = functionTo (functionTo str);
         description = "The address with the prefix length of its topology network's range.";
-        fn = network: addr: "${addr}/${toString (maskOf (cidrOf network addr))}";
+        fn = network: addr: "${addr}/${toString (netLib.decompose (cidrOf network addr)).mask}";
       };
 
       cidrOf = {
@@ -87,18 +91,6 @@ in
         fn = iface: builtins.filter (addr: netLib.ip' addr != null) iface.addresses;
       };
 
-      addressesIn = {
-        type = functionTo (functionTo (functionTo (listOf str)));
-        description = "Static addresses of a topology node in a network: topology, network id, node id.";
-        fn =
-          topology: netId: nodeId:
-          topology.nodes.${nodeId}.interfaces or { }
-          |> builtins.attrValues
-          |> builtins.filter (iface: iface.network == netId)
-          |> builtins.concatMap staticAddresses
-          |> lib.unique;
-      };
-
       gateways = {
         type = functionTo (functionTo (listOf str));
         description = "Addresses of a topology network's router: topology, network id.";
@@ -117,12 +109,11 @@ in
           topology: iface:
           let
             addr = lib.findFirst netLib.ip6.checkNoMask null (staticAddresses iface);
-            inherit (topology.networks.${iface.network}) cidrv6;
           in
           if addr == null then
             "prefixstable"
           else
-            "static:${(netLib.decompose "${addr}/${toString (maskOf cidrv6)}").deviceNoMask}";
+            "static:${(netLib.decompose (withPrefix topology.networks.${iface.network} addr)).deviceNoMask}";
       };
 
       dhcpPool = {
@@ -134,11 +125,10 @@ in
             # Addresses below this are left to static hosts.
             dhcpPoolOffset = 10;
 
-            inherit (topology.networks.${netId}) cidrv4;
             hostIndex =
               addr:
               builtins.foldl' (acc: p: acc * 256 + p) 0
-                (netLib.decompose "${addr}/${toString (maskOf cidrv4)}").deviceParts;
+                (netLib.decompose (withPrefix topology.networks.${netId} addr)).deviceParts;
             statics =
               builtins.attrNames topology.nodes
               |> builtins.concatMap (addressesIn topology netId)
@@ -160,13 +150,13 @@ in
         fn =
           nodeId:
           let
-            allAddresses =
+            byFamily =
               config.topology.config.nodes.${nodeId}.interfaces or { }
               |> builtins.attrValues
-              |> builtins.concatMap staticAddresses;
+              |> builtins.concatMap staticAddresses
+              |> lib.partition netLib.ip6.checkNoMask;
           in
-          builtins.filter netLib.ip6.checkNoMask allAddresses
-          ++ builtins.filter netLib.ip4.checkNoMask allAddresses;
+          byFamily.right ++ byFamily.wrong;
       };
     };
 }

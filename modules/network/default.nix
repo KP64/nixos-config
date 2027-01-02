@@ -44,7 +44,7 @@ toplevel: {
             interfaces = {
               DSL.physicalConnections = [ (topologyLib.mkConnection "internet" "*") ];
             }
-            // (lib.genAttrs (builtins.genList (i: "P${toString (i + 1)}") 3) (_: { }));
+            // (lib.genAttrs (builtins.genList (i: "P${toString (i + 1)}") 2) (_: { }));
             hardware = {
               info = "DreyTek Vigor167";
               image = getAsset {

@@ -26,6 +26,8 @@ toplevel: {
       wifiClientInterfaces = lib.filterAttrs (
         _: iface: iface.type == "wifi" && topology.networks.${iface.network}.wifi.ssid != null
       ) clientInterfaces;
+      wifiClientNetworks =
+        builtins.attrValues wifiClientInterfaces |> map (iface: iface.network) |> lib.unique;
 
       # Networks whose WiFi password this host needs.
       wifiNetworks =
@@ -43,15 +45,13 @@ toplevel: {
         IPv6PrivacyExtensions = !host.isServer;
       };
 
-      clientBase =
-        { RouteMetric, Token }:
-        {
-          networkConfig = clientNetworkConfig;
-          ipv6AcceptRAConfig = {
-            inherit RouteMetric;
-            Token = [ Token ];
-          };
+      clientBase = { RouteMetric, Token }: {
+        networkConfig = clientNetworkConfig;
+        ipv6AcceptRAConfig = {
+          inherit RouteMetric;
+          Token = [ Token ];
         };
+      };
       dhcpClient =
         args:
         clientBase args
@@ -178,29 +178,22 @@ toplevel: {
                   ) chars
                 }";
           in
-          wifiClientInterfaces
-          |> builtins.attrValues
-          |> map (iface: iface.network)
-          |> lib.unique
-          |> (
-            netIds:
-            lib.genAttrs' netIds (
-              netId:
-              let
-                inherit (topology.networks.${netId}.wifi) ssid;
-              in
-              lib.nameValuePair ssid {
-                path = "/var/lib/iwd/${iwdSSIDFilename ssid}.psk";
-                content = ''
-                  [Security]
-                  Passphrase=${config.sops.placeholder."wifi/${netId}"}
+          lib.genAttrs' wifiClientNetworks (
+            netId:
+            let
+              inherit (topology.networks.${netId}.wifi) ssid;
+            in
+            lib.nameValuePair ssid {
+              path = "/var/lib/iwd/${iwdSSIDFilename ssid}.psk";
+              content = ''
+                [Security]
+                Passphrase=${config.sops.placeholder."wifi/${netId}"}
 
-                  [Settings]
-                  AutoConnect=true
-                  ${lib.optionalString (!host.isServer) "AlwaysRandomizeAddress=true"}
-                '';
-              }
-            )
+                [Settings]
+                AutoConnect=true
+                ${lib.optionalString (!host.isServer) "AlwaysRandomizeAddress=true"}
+              '';
+            }
           );
       };
 
@@ -209,7 +202,7 @@ toplevel: {
         dhcpcd.enable = false;
 
         # TODO: Use nixpkgs module when https://github.com/NixOS/nixpkgs/pull/571920 is merged
-        wireless.iwd = lib.mkIf (wifiClientInterfaces != { }) {
+        wireless.iwd = lib.mkIf (wifiClientNetworks != [ ]) {
           enable = true;
           settings = {
             # Keep the kernel/udev-created netdev instead of recreating it.
