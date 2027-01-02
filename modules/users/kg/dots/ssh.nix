@@ -2,7 +2,6 @@ toplevel: {
   # NOTE: Should something not work with decryption run:
   #         systemctl --user daemon-reload
   #         systemctl --user restart sops-nix
-  # TODO: this is some horrendous shit. Refactor this and the whole networking stuff.
   den.aspects.kg.homeManager =
     {
       host,
@@ -35,40 +34,37 @@ toplevel: {
       };
 
       servers = toplevel.config.lib.flake.util.hostsWith (host: host.isServer);
+      inherit (toplevel.config.lib.flake.network) addressesOf;
     in
     lib.optionalAttrs (!host.isServer) {
-      home.file =
-        keys
-        |> map (
-          key:
-          lib.nameValuePair ".ssh/${keyName key}.pub" {
-            force = true;
-            source = ../keys/${keyName key}.pub;
-          }
-        )
-        |> builtins.listToAttrs;
+      home.file = lib.genAttrs' keys (
+        key:
+        lib.nameValuePair ".ssh/${keyName key}.pub" {
+          force = true;
+          source = ../keys/${keyName key}.pub;
+        }
+      );
 
-      sops.secrets =
-        keys
-        |> map (
-          key:
-          lib.nameValuePair "ssh-stubs/${key.service}/${key.yubikey}" { path = "${sshDir}/${keyName key}"; }
-        )
-        |> builtins.listToAttrs;
+      sops.secrets = lib.genAttrs' keys (
+        key:
+        lib.nameValuePair "ssh-stubs/${key.service}/${key.yubikey}" { path = "${sshDir}/${keyName key}"; }
+      );
 
       programs.ssh = {
         enable = true;
         enableDefaultConfig = false;
         settings =
-          (
-            servers
-            |> map (
-              host:
-              lib.nameValuePair host.name (
-                yubikeyOnly "servers" // { HostName = "fd34:683f:dc06::${host.ipv6Token}"; }
-              )
+          lib.genAttrs' servers (
+            host:
+            let
+              hostAddrs = addressesOf host.name;
+            in
+            lib.nameValuePair host.name (
+              yubikeyOnly "servers"
+              // lib.optionalAttrs (hostAddrs != [ ]) {
+                HostName = builtins.head hostAddrs;
+              }
             )
-            |> builtins.listToAttrs
           )
           // lib.mapAttrs' (
             service: forge:

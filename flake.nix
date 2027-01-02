@@ -193,6 +193,15 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    nix-net-lib = {
+      type = "github";
+      owner = "0xCCF4";
+      repo = "nix-net-lib";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-lib.follows = "nixpkgs";
+      };
+    };
     nix-topology = {
       type = "github";
       owner = "oddlama";

@@ -6,6 +6,11 @@
       isGamingCapable = true;
       isGraphical = true;
 
+      interfaces.enp9s0 = {
+        home = { };
+        connectedTo = [ "switch.LAN2" ];
+      };
+
       settings = {
         yubikey.lockOnRemoval = false;
         fs.disk.device = "/dev/disk/by-id/ata-WDC_WDS500G2B0B-00YS70_193513800266";

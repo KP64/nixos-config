@@ -5,7 +5,6 @@
       isBuilder = false;
       isGamingCapable = false;
       isGraphical = false;
-      ipv6Token = "224";
 
       settings = {
         rpi.type = "400";

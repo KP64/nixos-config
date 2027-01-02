@@ -6,9 +6,11 @@ toplevel: {
     isBuilder = false;
     isGamingCapable = false;
     isGraphical = true;
+
+    interfaces.wifi.home = { };
   };
 
-  perSystem.topology.modules =
+  topology.modules =
     let
       inherit (toplevel.config.lib.flake.util) getAsset;
     in
@@ -21,7 +23,6 @@ toplevel: {
             type = "topology";
             sha256 = "sha256-76ibPfvW5G18NMH3WFV6yoDzgSV89XpIb9seMabt0BY=";
           };
-          interfaces.wifi.network = "home";
           hardware = {
             info = "Lenovo Yoga 370";
             image = getAsset {

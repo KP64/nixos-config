@@ -5,7 +5,11 @@
       isBuilder = false;
       isGamingCapable = false;
       isGraphical = false;
-      ipv6Token = "201";
+
+      interfaces.enu1u1u1 = {
+        home.addresses = [ "::201" ];
+        connectedTo = [ "switch.LAN4" ];
+      };
 
       settings = {
         rpi = {

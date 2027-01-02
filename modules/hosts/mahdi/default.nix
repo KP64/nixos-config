@@ -6,7 +6,11 @@ toplevel@{ den, ... }:
       isBuilder = true;
       isGamingCapable = false;
       isGraphical = false;
-      ipv6Token = "220";
+
+      interfaces.eno3 = {
+        home.addresses = [ "::220" ];
+        connectedTo = [ "switch.LAN3" ];
+      };
 
       # TODO: Use something better?
       settings.fs.disk.device = "/dev/sda";

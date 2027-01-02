@@ -509,6 +509,29 @@
         "type": "github"
       }
     },
+    "nix-net-lib": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-lib": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793187685,
+        "narHash": "sha256-GWhLn3BvzA0sOjPzdHJDL9a/zdF1A//25usRmEidT9o=",
+        "owner": "0xCCF4",
+        "repo": "nix-net-lib",
+        "rev": "040fcef6f7db46d7c09d52a7df2373c81aa48857",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xCCF4",
+        "repo": "nix-net-lib",
+        "type": "github"
+      }
+    },
     "nix-topology": {
       "inputs": {
         "flake-parts": [
@@ -724,6 +747,7 @@
         "nix-invisible": "nix-invisible",
         "nix-lib": "nix-lib",
         "nix-minecraft": "nix-minecraft",
+        "nix-net-lib": "nix-net-lib",
         "nix-topology": "nix-topology",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",
